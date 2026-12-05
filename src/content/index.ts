@@ -7,6 +7,7 @@ const MESSAGE_SELECTOR =
 
 const CHAT_CONTAINER_SELECTOR =
   '.chat-scrollable-area__message-container, [role="log"].chat-list--default, .seventv-chat-list, [role="log"]';
+const MAX_PENDING_NODES = 120;
 
 let currentSettings: ExtensionSettings = { ...DEFAULT_SETTINGS };
 let observedContainer: Element | null = null;
@@ -44,8 +45,14 @@ function flushPendingNodes(): void {
 }
 
 function queueNode(node: Node): void {
-  if (node.nodeType !== Node.ELEMENT_NODE) {
+  if (document.hidden || node.nodeType !== Node.ELEMENT_NODE) {
     return;
+  }
+  if (pendingNodes.size >= MAX_PENDING_NODES) {
+    const oldest = pendingNodes.values().next().value;
+    if (oldest) {
+      pendingNodes.delete(oldest);
+    }
   }
   pendingNodes.add(node as Element);
   if (!flushScheduled) {
@@ -85,7 +92,7 @@ function attachToChatContainer(container: Element): void {
   scanAllExisting(container);
 
   chatObserver = new MutationObserver((mutations) => {
-    if (!currentSettings.enabled) {
+    if (!currentSettings.enabled || document.hidden) {
       return;
     }
     for (const mutation of mutations) {
@@ -157,6 +164,18 @@ async function bootstrap(): Promise<void> {
       detachChatObservers();
     }
     ensureChatObserver();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pendingNodes.clear();
+      return;
+    }
+    if (observedContainer?.isConnected) {
+      scanAllExisting(observedContainer);
+    } else {
+      ensureChatObserver();
+    }
   });
 
   onSettingsChange((nextSettings) => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   clearAllPreviews,
   renderMessagePreviews,
@@ -6,7 +6,7 @@ import {
 import { DEFAULT_SETTINGS } from "../src/core/settings";
 
 describe("renderMessagePreviews", () => {
-  it("hides linked URL by default, reveals it on toggle click, aligns to chat width, and opens lightbox", () => {
+  it("hides linked URL by default, reveals it on toggle click, aligns to chat width, and opens lightbox", async () => {
     document.body.innerHTML = `
       <div class="chat-line__message">
         <a href="https://i.imgur.com/demo.png">https://i.imgur.com/demo.png</a>
@@ -35,17 +35,46 @@ describe("renderMessagePreviews", () => {
     const toggle = msg.querySelector<HTMLButtonElement>(
       "button.imtw-link-toggle",
     );
+    const copyBtn = msg.querySelector<HTMLButtonElement>(
+      "button.imtw-link-copy",
+    );
     const revealedList = msg.querySelector<HTMLElement>(".imtw-revealed-links");
-    expect(toggle?.textContent).toBe("Показать ссылку");
+    expect(toggle?.getAttribute("aria-label")).toBe("Показать ссылку");
+    expect(toggle?.querySelector("svg.imtw-icon")).not.toBeNull();
+    expect(copyBtn?.getAttribute("aria-label")).toBe("Скопировать ссылку");
+    expect(copyBtn?.querySelector("svg.imtw-icon")).not.toBeNull();
     expect(revealedList?.hidden).toBe(true);
 
+    const actions = msg.querySelector<HTMLElement>(
+      ".imtw-preview-stage .imtw-link-actions",
+    );
+    expect(actions).not.toBeNull();
+    expect(actions?.classList.contains("imtw-link-actions--visible")).toBe(
+      false,
+    );
+
     toggle?.click();
-    expect(toggle?.textContent).toBe("Скрыть ссылку");
+    expect(toggle?.getAttribute("aria-label")).toBe("Скрыть ссылку");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+    expect(actions?.classList.contains("imtw-link-actions--visible")).toBe(
+      true,
+    );
     expect(revealedList?.hidden).toBe(false);
     expect(
       revealedList?.querySelector<HTMLAnchorElement>("a.imtw-revealed-link")
         ?.href,
     ).toBe("https://i.imgur.com/demo.png");
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    copyBtn?.click();
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith("https://i.imgur.com/demo.png");
+      expect(copyBtn?.classList.contains("imtw-link-copy--copied")).toBe(true);
+    });
 
     // Re-running on same message must not duplicate previews
     expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(0);
@@ -142,5 +171,87 @@ describe("renderMessagePreviews", () => {
 
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(document.getElementById("imtw-lightbox")).toBeNull();
+  });
+
+  it("scrolls chat container to bottom on image load only when user was near bottom", () => {
+    document.body.innerHTML = `
+      <div id="scroller" style="overflow-y: auto;">
+        <div class="chat-line__message">
+          <a href="https://i.imgur.com/tall.png">https://i.imgur.com/tall.png</a>
+        </div>
+      </div>
+    `;
+
+    const scroller = document.getElementById("scroller");
+    const msg = document.querySelector(".chat-line__message");
+    expect(scroller).not.toBeNull();
+    expect(msg).not.toBeNull();
+    if (!scroller || !msg) return;
+
+    let currentScrollHeight = 1000;
+    Object.defineProperty(scroller, "clientHeight", {
+      configurable: true,
+      get: () => 500,
+    });
+    Object.defineProperty(scroller, "scrollHeight", {
+      configurable: true,
+      get: () => currentScrollHeight,
+    });
+    scroller.scrollTop = 500;
+
+    renderMessagePreviews(msg, DEFAULT_SETTINGS);
+
+    const button = msg.querySelector<HTMLButtonElement>(
+      "button.imtw-preview-button",
+    );
+    const img = msg.querySelector<HTMLImageElement>("img.imtw-preview-image");
+    expect(button).not.toBeNull();
+    expect(img).not.toBeNull();
+    if (!button || !img) return;
+
+    Object.defineProperty(button, "offsetHeight", {
+      configurable: true,
+      get: () => 350,
+    });
+
+    // Simulate image expanding chat scrollHeight by 350px
+    currentScrollHeight = 1350;
+    img.dispatchEvent(new Event("load"));
+    expect(scroller.scrollTop).toBe(1350);
+
+    // If user scrolled up far from bottom, image load must not yank scroll
+    scroller.scrollTop = 100;
+    currentScrollHeight = 1700;
+    img.dispatchEvent(new Event("load"));
+    expect(scroller.scrollTop).toBe(100);
+  });
+
+  it("evicts oldest previews when exceeding MAX_ACTIVE_PREVIEWS and restores their links", () => {
+    document.body.innerHTML = "";
+
+    for (let i = 0; i < 42; i += 1) {
+      const msg = document.createElement("div");
+      msg.className = "chat-line__message";
+      const a = document.createElement("a");
+      a.href = `https://example.com/${i}.png`;
+      a.textContent = a.href;
+      msg.appendChild(a);
+      document.body.appendChild(msg);
+      renderMessagePreviews(msg, DEFAULT_SETTINGS);
+    }
+
+    const cards = document.querySelectorAll(".imtw-preview-card");
+    expect(cards).toHaveLength(40);
+
+    const messages = document.querySelectorAll(".chat-line__message");
+    expect(
+      messages[0]?.querySelector("a")?.classList.contains("imtw-link-hidden"),
+    ).toBe(false);
+    expect(
+      messages[1]?.querySelector("a")?.classList.contains("imtw-link-hidden"),
+    ).toBe(false);
+    expect(
+      messages[2]?.querySelector("a")?.classList.contains("imtw-link-hidden"),
+    ).toBe(true);
   });
 });

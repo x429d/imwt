@@ -12,8 +12,102 @@ const HIDDEN_LINK_CLASS = "imtw-link-hidden";
 const TEXT_WRAP_ATTR = "data-imtw-text-wrap";
 const LIGHTBOX_ID = "imtw-lightbox";
 const MAX_PREVIEWS_PER_MESSAGE = 4;
+const MAX_ACTIVE_PREVIEWS = 40;
+const SCROLL_BOTTOM_TOLERANCE_PX = 120;
+
+interface ActivePreviewEntry {
+  card: HTMLElement;
+  container: HTMLElement;
+  hiddenElements: Element[];
+}
+
+const activePreviewsByDoc = new WeakMap<Document, ActivePreviewEntry[]>();
+
+function releaseCardImages(root: ParentNode): void {
+  const images =
+    root instanceof Element
+      ? root.getElementsByTagName("img")
+      : root.querySelectorAll("img");
+  for (const img of images) {
+    img.removeAttribute("src");
+  }
+}
+
+function getActiveEntries(doc: Document): ActivePreviewEntry[] {
+  let entries = activePreviewsByDoc.get(doc);
+  if (!entries) {
+    entries = [];
+    activePreviewsByDoc.set(doc, entries);
+  }
+  return entries;
+}
+
+function evictEntry(entry: ActivePreviewEntry): void {
+  releaseCardImages(entry.card);
+  entry.card.remove();
+  if (entry.container.childElementCount === 0) {
+    entry.container.remove();
+    restoreHiddenLinks(entry.hiddenElements);
+  }
+  entry.hiddenElements = [];
+}
+
+function pruneAndEnforceBudget(doc: Document, incomingCount: number): void {
+  const entries = getActiveEntries(doc);
+  let writeIdx = 0;
+
+  for (const entry of entries) {
+    if (entry.card.isConnected) {
+      entries[writeIdx] = entry;
+      writeIdx += 1;
+    } else {
+      releaseCardImages(entry.card);
+      entry.hiddenElements = [];
+    }
+  }
+  entries.length = writeIdx;
+
+  while (entries.length + incomingCount > MAX_ACTIVE_PREVIEWS) {
+    const oldest = entries.shift();
+    if (!oldest) {
+      break;
+    }
+    evictEntry(oldest);
+  }
+}
 
 let activeLightboxCleanup: (() => void) | null = null;
+
+function findScrollContainer(el: Element): HTMLElement | null {
+  const view = el.ownerDocument.defaultView;
+  let current = el.parentElement;
+  let depth = 0;
+
+  while (current && current !== el.ownerDocument.body && depth < 12) {
+    if (current.scrollHeight > current.clientHeight + 2) {
+      const overflowY = view ? view.getComputedStyle(current).overflowY : "";
+      if (
+        overflowY === "auto" ||
+        overflowY === "scroll" ||
+        overflowY === "overlay"
+      ) {
+        return current;
+      }
+    }
+    current = current.parentElement;
+    depth += 1;
+  }
+
+  return null;
+}
+
+function getDistanceFromBottom(scroller: HTMLElement): number {
+  return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+}
+
+function scrollToBottom(scroller: HTMLElement): void {
+  scroller.scrollTop = scroller.scrollHeight;
+}
 
 function collectLinkCandidates(messageEl: Element): {
   candidates: string[];
@@ -164,50 +258,208 @@ function restoreHiddenLinks(hiddenElements: readonly Element[]): void {
   }
 }
 
-function createLinkDisclosure(
-  doc: Document,
-  matches: readonly ImageMatch[],
-): HTMLElement {
-  const wrapper = doc.createElement("div");
-  wrapper.className = "imtw-links-disclosure";
+const SVG_NS = "http://www.w3.org/2000/svg";
 
-  const count = matches.length;
-  const showLabel =
-    count === 1 ? "Показать ссылку" : `Показать ссылки (${count})`;
-  const hideLabel = count === 1 ? "Скрыть ссылку" : "Скрыть ссылки";
+type SvgShapeSpec =
+  | { tag: "path"; d: string }
+  | {
+      tag: "rect";
+      x: string;
+      y: string;
+      width: string;
+      height: string;
+      rx: string;
+    };
+
+const LINK_ICON_SHAPES: readonly SvgShapeSpec[] = [
+  {
+    tag: "path",
+    d: "M6.5 9.5a3.2 3.2 0 0 0 4.5 0l2-2a3.2 3.2 0 0 0-4.5-4.5l-1 1",
+  },
+  {
+    tag: "path",
+    d: "M9.5 6.5a3.2 3.2 0 0 0-4.5 0l-2 2a3.2 3.2 0 0 0 4.5 4.5l1-1",
+  },
+];
+
+const COPY_ICON_SHAPES: readonly SvgShapeSpec[] = [
+  { tag: "rect", x: "5.5", y: "5.5", width: "8", height: "8", rx: "1.5" },
+  { tag: "path", d: "M3.5 10.5v-6a1.5 1.5 0 0 1 1.5-1.5h6" },
+];
+
+const CHECK_ICON_SHAPES: readonly SvgShapeSpec[] = [
+  { tag: "path", d: "M3.5 8.5 6.5 11.5 12.5 4.5" },
+];
+
+function createSvgIcon(
+  doc: Document,
+  shapes: readonly SvgShapeSpec[],
+): SVGSVGElement {
+  const svg = doc.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.6");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("imtw-icon");
+
+  for (const shape of shapes) {
+    if (shape.tag === "path") {
+      const path = doc.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", shape.d);
+      svg.appendChild(path);
+    } else {
+      const rect = doc.createElementNS(SVG_NS, "rect");
+      rect.setAttribute("x", shape.x);
+      rect.setAttribute("y", shape.y);
+      rect.setAttribute("width", shape.width);
+      rect.setAttribute("height", shape.height);
+      rect.setAttribute("rx", shape.rx);
+      svg.appendChild(rect);
+    }
+  }
+
+  return svg;
+}
+
+function replaceIcon(
+  button: HTMLButtonElement,
+  doc: Document,
+  shapes: readonly SvgShapeSpec[],
+): void {
+  button.replaceChildren(createSvgIcon(doc, shapes));
+}
+
+async function copyText(text: string, doc: Document): Promise<boolean> {
+  const clipboard = doc.defaultView?.navigator?.clipboard;
+  if (clipboard?.writeText) {
+    try {
+      await clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const textarea = doc.createElement("textarea");
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  doc.body.appendChild(textarea);
+  textarea.select();
+  let copied = false;
+  try {
+    copied = doc.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  textarea.remove();
+  return copied;
+}
+
+interface CardOverlayControls {
+  actions: HTMLElement;
+  revealedLinks: HTMLElement;
+}
+
+function createCardLinkControls(
+  doc: Document,
+  match: ImageMatch,
+): CardOverlayControls {
+  const showLabel = "Показать ссылку";
+  const hideLabel = "Скрыть ссылку";
+  const copyLabel = "Скопировать ссылку";
+
+  const actions = doc.createElement("div");
+  actions.className = "imtw-link-actions";
 
   const toggle = doc.createElement("button");
   toggle.type = "button";
-  toggle.className = "imtw-link-toggle";
-  toggle.textContent = showLabel;
+  toggle.className = "imtw-icon-button imtw-link-toggle";
+  toggle.title = showLabel;
+  toggle.setAttribute("aria-label", showLabel);
   toggle.setAttribute("aria-expanded", "false");
+  toggle.appendChild(createSvgIcon(doc, LINK_ICON_SHAPES));
 
-  const list = doc.createElement("div");
-  list.className = "imtw-revealed-links";
-  list.hidden = true;
+  const copyBtn = doc.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "imtw-icon-button imtw-link-copy";
+  copyBtn.title = copyLabel;
+  copyBtn.setAttribute("aria-label", copyLabel);
+  copyBtn.appendChild(createSvgIcon(doc, COPY_ICON_SHAPES));
 
-  for (const match of matches) {
-    const link = doc.createElement("a");
-    link.className = "imtw-revealed-link";
-    link.href = match.originalUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = match.originalUrl;
-    list.appendChild(link);
-  }
+  const revealedLinks = doc.createElement("div");
+  revealedLinks.className = "imtw-revealed-links";
+  revealedLinks.hidden = true;
+
+  const link = doc.createElement("a");
+  link.className = "imtw-revealed-link";
+  link.href = match.originalUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = match.originalUrl;
+  revealedLinks.appendChild(link);
+
+  const syncActionsVisibility = (copied: boolean): void => {
+    actions.classList.toggle(
+      "imtw-link-actions--visible",
+      !revealedLinks.hidden || copied,
+    );
+  };
 
   toggle.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const isExpanded = !list.hidden;
-    list.hidden = isExpanded;
+    const isExpanded = !revealedLinks.hidden;
+    revealedLinks.hidden = isExpanded;
+    const nextLabel = isExpanded ? showLabel : hideLabel;
     toggle.setAttribute("aria-expanded", String(!isExpanded));
-    toggle.textContent = isExpanded ? showLabel : hideLabel;
+    toggle.setAttribute("aria-label", nextLabel);
+    toggle.title = nextLabel;
+    toggle.classList.toggle("imtw-link-toggle--active", !isExpanded);
+    syncActionsVisibility(copyBtn.classList.contains("imtw-link-copy--copied"));
   });
 
-  wrapper.appendChild(toggle);
-  wrapper.appendChild(list);
-  return wrapper;
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+  copyBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void copyText(match.originalUrl, doc).then((ok) => {
+      if (!ok) {
+        return;
+      }
+      if (copyTimer) {
+        clearTimeout(copyTimer);
+      }
+      replaceIcon(copyBtn, doc, CHECK_ICON_SHAPES);
+      copyBtn.classList.add("imtw-link-copy--copied");
+      copyBtn.title = "Скопировано";
+      copyBtn.setAttribute("aria-label", "Скопировано");
+      syncActionsVisibility(true);
+
+      copyTimer = setTimeout(() => {
+        copyTimer = null;
+        if (!copyBtn.isConnected) {
+          return;
+        }
+        replaceIcon(copyBtn, doc, COPY_ICON_SHAPES);
+        copyBtn.classList.remove("imtw-link-copy--copied");
+        copyBtn.title = copyLabel;
+        copyBtn.setAttribute("aria-label", copyLabel);
+        syncActionsVisibility(false);
+      }, 1500);
+    });
+  });
+
+  actions.appendChild(toggle);
+  actions.appendChild(copyBtn);
+  return { actions, revealedLinks };
 }
 
 export function closeLightbox(doc: Document = document): void {
@@ -291,6 +543,11 @@ export function renderMessagePreviews(
     return 0;
   }
 
+  const scrollerBefore = findScrollContainer(messageEl);
+  const wasNearBottom =
+    scrollerBefore === null ||
+    getDistanceFromBottom(scrollerBefore) <= SCROLL_BOTTOM_TOLERANCE_PX;
+
   const hiddenElements = settings.hideLinks
     ? hideMatchedLinks(
         messageEl,
@@ -301,14 +558,24 @@ export function renderMessagePreviews(
     : [];
 
   const doc = messageEl.ownerDocument;
+  pruneAndEnforceBudget(doc, matches.length);
+  const activeEntries = getActiveEntries(doc);
+
   const container = doc.createElement("div");
   container.className = settings.fitChatWidth
     ? `${PREVIEW_LIST_CLASS} ${PREVIEW_LIST_FULL_CLASS}`
     : PREVIEW_LIST_CLASS;
 
   let activeImages = matches.length;
+  const showCornerControls = settings.hideLinks && hiddenElements.length > 0;
 
   for (const match of matches) {
+    const card = doc.createElement("div");
+    card.className = "imtw-preview-card";
+
+    const stage = doc.createElement("div");
+    stage.className = "imtw-preview-stage";
+
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "imtw-preview-button";
@@ -316,7 +583,6 @@ export function renderMessagePreviews(
 
     const img = doc.createElement("img");
     img.className = "imtw-preview-image";
-    img.src = match.imageUrl;
     img.alt = "Изображение из ссылки в чате";
     img.loading = "lazy";
     img.decoding = "async";
@@ -326,14 +592,30 @@ export function renderMessagePreviews(
     }
     img.style.maxHeight = `${settings.maxHeightPx}px`;
 
+    img.addEventListener("load", () => {
+      const scroller = findScrollContainer(messageEl);
+      if (!scroller) {
+        return;
+      }
+      const addedHeight =
+        button.offsetHeight || card.offsetHeight || img.height || 0;
+      const distanceBeforeLoad = getDistanceFromBottom(scroller) - addedHeight;
+      if (distanceBeforeLoad <= SCROLL_BOTTOM_TOLERANCE_PX) {
+        scrollToBottom(scroller);
+      }
+    });
+
     img.addEventListener("error", () => {
-      button.remove();
+      releaseCardImages(card);
+      card.remove();
       activeImages -= 1;
       if (activeImages <= 0) {
         container.remove();
         restoreHiddenLinks(hiddenElements);
       }
     });
+
+    img.src = match.imageUrl;
 
     button.addEventListener("click", (event) => {
       event.preventDefault();
@@ -342,20 +624,43 @@ export function renderMessagePreviews(
     });
 
     button.appendChild(img);
-    container.appendChild(button);
-  }
+    stage.appendChild(button);
 
-  if (settings.hideLinks && hiddenElements.length > 0) {
-    container.appendChild(createLinkDisclosure(doc, matches));
+    if (showCornerControls) {
+      const { actions, revealedLinks } = createCardLinkControls(doc, match);
+      stage.appendChild(actions);
+      card.appendChild(stage);
+      card.appendChild(revealedLinks);
+    } else {
+      card.appendChild(stage);
+    }
+
+    container.appendChild(card);
+    activeEntries.push({ card, container, hiddenElements });
   }
 
   messageEl.appendChild(container);
+  if (wasNearBottom && scrollerBefore) {
+    scrollToBottom(scrollerBefore);
+  }
   return matches.length;
 }
 
 export function clearAllPreviews(root: ParentNode = document): void {
+  const doc = root instanceof Document ? root : root.ownerDocument;
+  if (doc) {
+    const entries = activePreviewsByDoc.get(doc);
+    if (entries) {
+      for (const entry of entries) {
+        releaseCardImages(entry.card);
+        entry.hiddenElements = [];
+      }
+      activePreviewsByDoc.delete(doc);
+    }
+  }
   const lists = root.querySelectorAll(`.${PREVIEW_LIST_CLASS}`);
   for (const list of lists) {
+    releaseCardImages(list);
     list.remove();
   }
   const hiddenLinks = root.querySelectorAll(`.${HIDDEN_LINK_CLASS}`);
