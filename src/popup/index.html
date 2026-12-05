@@ -33,6 +33,9 @@
         background: #0e0e10;
         color: #efeff1;
       }
+      input[type="number"]:disabled {
+        opacity: 0.45;
+      }
       .status {
         margin-top: 8px;
         font-size: 12px;
@@ -48,16 +51,24 @@
       <input id="enabled" type="checkbox" />
     </label>
     <label class="field">
+      <span>Скрывать ссылки</span>
+      <input id="hideLinks" type="checkbox" />
+    </label>
+    <label class="field">
+      <span>По ширине чата</span>
+      <input id="fitChatWidth" type="checkbox" />
+    </label>
+    <label class="field">
       <span>Анимация (GIF)</span>
       <input id="allowAnimated" type="checkbox" />
     </label>
     <label class="field">
       <span>Макс. ширина (px)</span>
-      <input id="maxWidthPx" type="number" min="80" max="600" step="10" />
+      <input id="maxWidthPx" type="number" min="80" max="800" step="10" />
     </label>
     <label class="field">
       <span>Макс. высота (px)</span>
-      <input id="maxHeightPx" type="number" min="80" max="600" step="10" />
+      <input id="maxHeightPx" type="number" min="80" max="800" step="10" />
     </label>
     <div id="status" class="status"></div>
     <script type="module" src="./main.ts"></script>

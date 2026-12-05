@@ -4,7 +4,8 @@
 
 - Допустимы только URL со схемой `https:`; `http:`, `javascript:`, `data:` и `blob:` запрещены на уровне `src/core/url-parser.ts`.
 - Поддерживаются прямые расширения (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`) и URL `pbs.twimg.com/media/*` с параметром `format` (`png|jpg|jpeg|webp`).
-- Ограничения размеров превью (`maxWidthPx`, `maxHeightPx`) принудительно зажимаются в диапазоне `80..600` px через `sanitizeSettings`.
+- Ограничения размеров превью (`maxWidthPx`, `maxHeightPx`) принудительно зажимаются в диапазоне `80..800` px через `sanitizeSettings`.
+- По умолчанию включены `hideLinks: true` (скрытие текста URL за кнопкой-спойлером) и `fitChatWidth: true` (выравнивание превью по ширине чата).
 
 ## Неочевидные правила
 

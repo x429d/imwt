@@ -60,11 +60,13 @@ describe("sanitizeSettings", () => {
       sanitizeSettings({
         maxWidthPx: 9999,
         maxHeightPx: 10,
+        hideLinks: false,
       }),
     ).toEqual({
       ...DEFAULT_SETTINGS,
-      maxWidthPx: 600,
+      maxWidthPx: 800,
       maxHeightPx: 80,
+      hideLinks: false,
     });
   });
 });

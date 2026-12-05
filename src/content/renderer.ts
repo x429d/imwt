@@ -1,8 +1,15 @@
 import type { ExtensionSettings } from "../core/settings";
-import { extractImageMatches } from "../core/url-parser";
+import {
+  extractImageMatches,
+  type ImageMatch,
+  resolveImageUrl,
+} from "../core/url-parser";
 
 const PROCESSED_ATTR = "data-imtw-processed";
 const PREVIEW_LIST_CLASS = "imtw-preview-list";
+const PREVIEW_LIST_FULL_CLASS = "imtw-preview-list--full";
+const HIDDEN_LINK_CLASS = "imtw-link-hidden";
+const TEXT_WRAP_ATTR = "data-imtw-text-wrap";
 const LIGHTBOX_ID = "imtw-lightbox";
 
 function collectLinkCandidates(messageEl: Element): string[] {
@@ -19,6 +26,170 @@ function collectLinkCandidates(messageEl: Element): string[] {
     candidates.push(text);
   }
   return candidates;
+}
+
+function hideRawTextUrls(
+  messageEl: Element,
+  originalUrls: readonly string[],
+  hiddenElements: Element[],
+): void {
+  if (originalUrls.length === 0) {
+    return;
+  }
+  const doc = messageEl.ownerDocument;
+  const walker = doc.createTreeWalker(messageEl, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+
+  let current = walker.nextNode();
+  while (current) {
+    if (current instanceof Text) {
+      const parent = current.parentElement;
+      if (
+        parent &&
+        !parent.closest("a") &&
+        !parent.closest(`.${PREVIEW_LIST_CLASS}`) &&
+        !parent.classList.contains(HIDDEN_LINK_CLASS)
+      ) {
+        textNodes.push(current);
+      }
+    }
+    current = walker.nextNode();
+  }
+
+  for (const textNode of textNodes) {
+    const value = textNode.nodeValue ?? "";
+    if (!value.includes("https://")) {
+      continue;
+    }
+
+    const fragment = doc.createDocumentFragment();
+    let cursor = 0;
+    let mutated = false;
+
+    while (cursor < value.length) {
+      let nearestIdx = -1;
+      let matchedUrl = "";
+      for (const url of originalUrls) {
+        const idx = value.indexOf(url, cursor);
+        if (idx !== -1 && (nearestIdx === -1 || idx < nearestIdx)) {
+          nearestIdx = idx;
+          matchedUrl = url;
+        }
+      }
+
+      if (nearestIdx === -1) {
+        fragment.appendChild(doc.createTextNode(value.slice(cursor)));
+        break;
+      }
+
+      if (nearestIdx > cursor) {
+        fragment.appendChild(
+          doc.createTextNode(value.slice(cursor, nearestIdx)),
+        );
+      }
+
+      const span = doc.createElement("span");
+      span.className = HIDDEN_LINK_CLASS;
+      span.setAttribute(TEXT_WRAP_ATTR, "1");
+      span.textContent = matchedUrl;
+      fragment.appendChild(span);
+      hiddenElements.push(span);
+
+      cursor = nearestIdx + matchedUrl.length;
+      mutated = true;
+    }
+
+    if (mutated && textNode.parentNode) {
+      textNode.parentNode.replaceChild(fragment, textNode);
+    }
+  }
+}
+
+function hideMatchedLinks(
+  messageEl: Element,
+  matches: readonly ImageMatch[],
+  allowAnimated: boolean,
+): Element[] {
+  const hiddenElements: Element[] = [];
+  const matchedUrls = new Set(matches.map((m) => m.imageUrl));
+  const originalUrls = matches.map((m) => m.originalUrl);
+
+  const anchors = messageEl.querySelectorAll("a[href]");
+  for (const anchor of anchors) {
+    const href = anchor.getAttribute("href");
+    if (!href) {
+      continue;
+    }
+    const resolved = resolveImageUrl(href, allowAnimated);
+    if (resolved && matchedUrls.has(resolved.imageUrl)) {
+      anchor.classList.add(HIDDEN_LINK_CLASS);
+      hiddenElements.push(anchor);
+    }
+  }
+
+  hideRawTextUrls(messageEl, originalUrls, hiddenElements);
+  return hiddenElements;
+}
+
+function unhideElement(el: Element): void {
+  if (el.hasAttribute(TEXT_WRAP_ATTR)) {
+    const doc = el.ownerDocument;
+    el.replaceWith(doc.createTextNode(el.textContent ?? ""));
+    return;
+  }
+  el.classList.remove(HIDDEN_LINK_CLASS);
+}
+
+function restoreHiddenLinks(hiddenElements: readonly Element[]): void {
+  for (const el of hiddenElements) {
+    unhideElement(el);
+  }
+}
+
+function createLinkDisclosure(
+  doc: Document,
+  matches: readonly ImageMatch[],
+): HTMLElement {
+  const wrapper = doc.createElement("div");
+  wrapper.className = "imtw-links-disclosure";
+
+  const count = matches.length;
+  const showLabel =
+    count === 1 ? "Показать ссылку" : `Показать ссылки (${count})`;
+  const hideLabel = count === 1 ? "Скрыть ссылку" : "Скрыть ссылки";
+
+  const toggle = doc.createElement("button");
+  toggle.type = "button";
+  toggle.className = "imtw-link-toggle";
+  toggle.textContent = showLabel;
+  toggle.setAttribute("aria-expanded", "false");
+
+  const list = doc.createElement("div");
+  list.className = "imtw-revealed-links";
+  list.hidden = true;
+
+  for (const match of matches) {
+    const link = doc.createElement("a");
+    link.className = "imtw-revealed-link";
+    link.href = match.originalUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = match.originalUrl;
+    list.appendChild(link);
+  }
+
+  toggle.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const isExpanded = !list.hidden;
+    list.hidden = isExpanded;
+    toggle.setAttribute("aria-expanded", String(!isExpanded));
+    toggle.textContent = isExpanded ? showLabel : hideLabel;
+  });
+
+  wrapper.appendChild(toggle);
+  wrapper.appendChild(list);
+  return wrapper;
 }
 
 export function closeLightbox(doc: Document = document): void {
@@ -43,6 +214,16 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   fullImg.alt = "Увеличенное изображение из чата";
   fullImg.referrerPolicy = "no-referrer";
 
+  const openOriginal = doc.createElement("a");
+  openOriginal.className = "imtw-lightbox-link";
+  openOriginal.href = imageUrl;
+  openOriginal.target = "_blank";
+  openOriginal.rel = "noopener noreferrer";
+  openOriginal.textContent = "Открыть оригинал";
+  openOriginal.addEventListener("click", (event) => {
+    event.stopPropagation();
+  });
+
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "Escape") {
       closeLightbox(doc);
@@ -57,6 +238,7 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
 
   doc.addEventListener("keydown", onKeyDown);
   backdrop.appendChild(fullImg);
+  backdrop.appendChild(openOriginal);
   doc.body.appendChild(backdrop);
 }
 
@@ -76,9 +258,17 @@ export function renderMessagePreviews(
     return 0;
   }
 
+  const hiddenElements = settings.hideLinks
+    ? hideMatchedLinks(messageEl, matches, settings.allowAnimated)
+    : [];
+
   const doc = messageEl.ownerDocument;
   const container = doc.createElement("div");
-  container.className = PREVIEW_LIST_CLASS;
+  container.className = settings.fitChatWidth
+    ? `${PREVIEW_LIST_CLASS} ${PREVIEW_LIST_FULL_CLASS}`
+    : PREVIEW_LIST_CLASS;
+
+  let activeImages = matches.length;
 
   for (const match of matches) {
     const button = doc.createElement("button");
@@ -93,13 +283,17 @@ export function renderMessagePreviews(
     img.loading = "lazy";
     img.decoding = "async";
     img.referrerPolicy = "no-referrer";
-    img.style.maxWidth = `${settings.maxWidthPx}px`;
+    if (!settings.fitChatWidth) {
+      img.style.maxWidth = `${settings.maxWidthPx}px`;
+    }
     img.style.maxHeight = `${settings.maxHeightPx}px`;
 
     img.addEventListener("error", () => {
       button.remove();
-      if (container.childElementCount === 0) {
+      activeImages -= 1;
+      if (activeImages <= 0) {
         container.remove();
+        restoreHiddenLinks(hiddenElements);
       }
     });
 
@@ -113,6 +307,10 @@ export function renderMessagePreviews(
     container.appendChild(button);
   }
 
+  if (settings.hideLinks && hiddenElements.length > 0) {
+    container.appendChild(createLinkDisclosure(doc, matches));
+  }
+
   messageEl.appendChild(container);
   return matches.length;
 }
@@ -121,6 +319,10 @@ export function clearAllPreviews(root: ParentNode = document): void {
   const lists = root.querySelectorAll(`.${PREVIEW_LIST_CLASS}`);
   for (const list of lists) {
     list.remove();
+  }
+  const hiddenLinks = root.querySelectorAll(`.${HIDDEN_LINK_CLASS}`);
+  for (const link of hiddenLinks) {
+    unhideElement(link);
   }
   const processed = root.querySelectorAll(`[${PROCESSED_ATTR}]`);
   for (const el of processed) {
