@@ -82,6 +82,7 @@ describe("renderMessagePreviews", () => {
     const button = msg.querySelector<HTMLButtonElement>(
       "button.imtw-preview-button",
     );
+    expect(button?.title).toBe("");
     button?.click();
     expect(document.getElementById("imtw-lightbox")).not.toBeNull();
 

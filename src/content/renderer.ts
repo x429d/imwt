@@ -579,7 +579,7 @@ export function renderMessagePreviews(
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "imtw-preview-button";
-    button.title = match.originalUrl;
+    button.setAttribute("aria-label", "Открыть изображение");
 
     const img = doc.createElement("img");
     img.className = "imtw-preview-image";
