@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTINGS, sanitizeSettings } from "../src/core/settings";
+import { extractImageMatches, resolveImageUrl } from "../src/core/url-parser";
+
+describe("resolveImageUrl", () => {
+  it("accepts direct https image extensions", () => {
+    const match = resolveImageUrl("https://i.imgur.com/cat123.png");
+    expect(match).toEqual({
+      originalUrl: "https://i.imgur.com/cat123.png",
+      imageUrl: "https://i.imgur.com/cat123.png",
+      isAnimated: false,
+    });
+  });
+
+  it("strips trailing punctuation from chat URLs", () => {
+    const match = resolveImageUrl("https://cdn.example.com/pic.webp),");
+    expect(match?.imageUrl).toBe("https://cdn.example.com/pic.webp");
+  });
+
+  it("rejects non-https and unsafe schemes", () => {
+    expect(resolveImageUrl("http://example.com/pic.png")).toBeNull();
+    expect(resolveImageUrl("javascript:alert(1)")).toBeNull();
+    expect(resolveImageUrl("data:image/png;base64,AAA")).toBeNull();
+  });
+
+  it("respects allowAnimated flag for gif URLs", () => {
+    expect(resolveImageUrl("https://example.com/dance.gif", false)).toBeNull();
+    expect(
+      resolveImageUrl("https://example.com/dance.gif", true)?.isAnimated,
+    ).toBe(true);
+  });
+
+  it("supports pbs.twimg.com media URLs with format param", () => {
+    const match = resolveImageUrl(
+      "https://pbs.twimg.com/media/AbCdEfG?format=jpg&name=large",
+    );
+    expect(match?.imageUrl).toBe(
+      "https://pbs.twimg.com/media/AbCdEfG?format=jpg&name=large",
+    );
+  });
+});
+
+describe("extractImageMatches", () => {
+  it("deduplicates identical image URLs across link and text candidates", () => {
+    const matches = extractImageMatches([
+      "https://i.imgur.com/test.jpg",
+      "look at https://i.imgur.com/test.jpg and https://i.imgur.com/two.png!",
+    ]);
+    expect(matches).toHaveLength(2);
+    expect(matches.map((m) => m.imageUrl)).toEqual([
+      "https://i.imgur.com/test.jpg",
+      "https://i.imgur.com/two.png",
+    ]);
+  });
+});
+
+describe("sanitizeSettings", () => {
+  it("clamps dimensions and restores defaults for invalid fields", () => {
+    expect(
+      sanitizeSettings({
+        maxWidthPx: 9999,
+        maxHeightPx: 10,
+      }),
+    ).toEqual({
+      ...DEFAULT_SETTINGS,
+      maxWidthPx: 600,
+      maxHeightPx: 80,
+    });
+  });
+});

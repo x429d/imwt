@@ -1,0 +1,25 @@
+{
+  "name": "imtw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chromium/Helium MV3 extension to render linked images inline in Twitch chat",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build && vite build --config vite.content.config.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "lint": "biome lint .",
+    "fmt": "biome format --write .",
+    "test": "vitest run",
+    "check": "biome ci . && pnpm run typecheck && vitest run && pnpm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.11",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

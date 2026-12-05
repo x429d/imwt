@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "imtw — Twitch Chat Image Preview",
+  "version": "0.1.0",
+  "description": "Отображает превью картинок по ссылкам прямо в чате Twitch.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.twitch.tv/*"],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "imtw"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.twitch.tv/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
