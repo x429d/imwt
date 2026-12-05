@@ -16,6 +16,8 @@ const DIRECT_EXTENSIONS = new Set([
 const TWITTER_FORMATS = new Set(["png", "jpg", "jpeg", "webp"]);
 
 const URL_REGEX = /https:\/\/[^\s<>"{}|\\^`[\]]+/gi;
+const HTTPS_PREFIX_REGEX = /^https:\/\//i;
+const HAS_HTTPS_REGEX = /https:\/\//i;
 const TRAILING_PUNCT_REGEX = /[),.!?:;'"]+$/;
 
 function trimTrailingPunctuation(raw: string): string {
@@ -36,7 +38,7 @@ export function resolveImageUrl(
   allowAnimated = true,
 ): ImageMatch | null {
   const cleaned = trimTrailingPunctuation(rawUrl.trim());
-  if (!cleaned) {
+  if (!cleaned || !HTTPS_PREFIX_REGEX.test(cleaned)) {
     return null;
   }
 
@@ -84,17 +86,24 @@ export function resolveImageUrl(
 export function extractImageMatches(
   candidates: readonly string[],
   allowAnimated = true,
+  maxMatches = Number.POSITIVE_INFINITY,
 ): ImageMatch[] {
   const seen = new Set<string>();
   const matches: ImageMatch[] = [];
 
   for (const candidate of candidates) {
+    if (!HAS_HTTPS_REGEX.test(candidate)) {
+      continue;
+    }
     const urls = candidate.match(URL_REGEX) ?? [];
     for (const url of urls) {
       const resolved = resolveImageUrl(url, allowAnimated);
       if (resolved && !seen.has(resolved.imageUrl)) {
         seen.add(resolved.imageUrl);
         matches.push(resolved);
+        if (matches.length >= maxMatches) {
+          return matches;
+        }
       }
     }
   }

@@ -118,4 +118,29 @@ describe("renderMessagePreviews", () => {
     expect(img?.style.maxWidth).toBe("240px");
     expect(img?.style.maxHeight).toBe("200px");
   });
+
+  it("caps previews per message to 4 and cleans up lightbox on Escape", () => {
+    document.body.innerHTML = `
+      <div class="chat-line__message">
+        <a href="https://a.com/1.png">1</a>
+        <a href="https://a.com/2.png">2</a>
+        <a href="https://a.com/3.png">3</a>
+        <a href="https://a.com/4.png">4</a>
+        <a href="https://a.com/5.png">5</a>
+      </div>
+    `;
+
+    const msg = document.querySelector(".chat-line__message");
+    expect(msg).not.toBeNull();
+    if (!msg) return;
+
+    expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(4);
+    expect(msg.querySelectorAll("img.imtw-preview-image")).toHaveLength(4);
+
+    msg.querySelector<HTMLButtonElement>("button.imtw-preview-button")?.click();
+    expect(document.getElementById("imtw-lightbox")).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.getElementById("imtw-lightbox")).toBeNull();
+  });
 });

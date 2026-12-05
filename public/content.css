@@ -10,6 +10,7 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+  contain: layout style;
 }
 
 .imtw-preview-list--full {
@@ -31,13 +32,18 @@
 }
 
 .imtw-preview-list--full .imtw-preview-button {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 100%;
   box-sizing: border-box;
 }
 
 .imtw-preview-image {
   display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
   object-fit: contain;
   border-radius: 5px;
 }
@@ -46,6 +52,7 @@
   width: 100%;
   height: auto;
   max-width: 100%;
+  object-fit: contain;
 }
 
 .imtw-links-disclosure {
@@ -115,8 +122,11 @@
 }
 
 .imtw-lightbox-image {
+  width: auto;
+  height: auto;
   max-width: min(92vw, 1400px);
   max-height: 85vh;
+  object-fit: contain;
   border-radius: 8px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
 }

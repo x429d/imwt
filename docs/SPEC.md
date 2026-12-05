@@ -23,7 +23,7 @@
 
 - `ExtensionSettings`: `{ enabled: boolean, hideLinks: boolean, fitChatWidth: boolean, maxWidthPx: number (80..800), maxHeightPx: number (80..800), allowAnimated: boolean }`.
 - `ImageMatch`: `{ originalUrl: string, imageUrl: string, isAnimated: boolean }`.
-- Один DOM-элемент сообщения обрабатывается ровно один раз (`data-imtw-processed="1"`), дубликаты URL в пределах сообщения отфильтровываются.
+- Один DOM-элемент сообщения обрабатывается ровно один раз (`data-imtw-processed="1"`), дубликаты URL в пределах сообщения отфильтровываются; в одном сообщении рендерится не более 4 превью (`MAX_PREVIEWS_PER_MESSAGE = 4`) для защиты от спама.
 
 ## 4. Интерфейсы (UI)
 

@@ -11,21 +11,34 @@ const PREVIEW_LIST_FULL_CLASS = "imtw-preview-list--full";
 const HIDDEN_LINK_CLASS = "imtw-link-hidden";
 const TEXT_WRAP_ATTR = "data-imtw-text-wrap";
 const LIGHTBOX_ID = "imtw-lightbox";
+const MAX_PREVIEWS_PER_MESSAGE = 4;
 
-function collectLinkCandidates(messageEl: Element): string[] {
+let activeLightboxCleanup: (() => void) | null = null;
+
+function collectLinkCandidates(messageEl: Element): {
+  candidates: string[];
+  hasUnlinkedTextUrl: boolean;
+} {
+  const anchors = messageEl.getElementsByTagName("a");
   const candidates: string[] = [];
-  const anchors = messageEl.querySelectorAll("a[href]");
+
   for (const anchor of anchors) {
     const href = anchor.getAttribute("href");
     if (href) {
       candidates.push(href);
     }
   }
+
   const text = messageEl.textContent ?? "";
-  if (text.includes("https://")) {
+  const hasHttpsInText = text.includes("https://") || text.includes("HTTPS://");
+  if (hasHttpsInText) {
     candidates.push(text);
   }
-  return candidates;
+
+  return {
+    candidates,
+    hasUnlinkedTextUrl: hasHttpsInText,
+  };
 }
 
 function hideRawTextUrls(
@@ -109,12 +122,14 @@ function hideMatchedLinks(
   messageEl: Element,
   matches: readonly ImageMatch[],
   allowAnimated: boolean,
+  checkRawText: boolean,
 ): Element[] {
   const hiddenElements: Element[] = [];
   const matchedUrls = new Set(matches.map((m) => m.imageUrl));
   const originalUrls = matches.map((m) => m.originalUrl);
 
-  const anchors = messageEl.querySelectorAll("a[href]");
+  const anchors = messageEl.getElementsByTagName("a");
+  let matchedAnchorCount = 0;
   for (const anchor of anchors) {
     const href = anchor.getAttribute("href");
     if (!href) {
@@ -124,10 +139,13 @@ function hideMatchedLinks(
     if (resolved && matchedUrls.has(resolved.imageUrl)) {
       anchor.classList.add(HIDDEN_LINK_CLASS);
       hiddenElements.push(anchor);
+      matchedAnchorCount += 1;
     }
   }
 
-  hideRawTextUrls(messageEl, originalUrls, hiddenElements);
+  if (checkRawText && matchedAnchorCount < matches.length) {
+    hideRawTextUrls(messageEl, originalUrls, hiddenElements);
+  }
   return hiddenElements;
 }
 
@@ -193,6 +211,10 @@ function createLinkDisclosure(
 }
 
 export function closeLightbox(doc: Document = document): void {
+  if (activeLightboxCleanup) {
+    activeLightboxCleanup();
+    activeLightboxCleanup = null;
+  }
   const existing = doc.getElementById(LIGHTBOX_ID);
   if (existing) {
     existing.remove();
@@ -212,6 +234,7 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   fullImg.className = "imtw-lightbox-image";
   fullImg.src = imageUrl;
   fullImg.alt = "Увеличенное изображение из чата";
+  fullImg.decoding = "async";
   fullImg.referrerPolicy = "no-referrer";
 
   const openOriginal = doc.createElement("a");
@@ -227,13 +250,15 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === "Escape") {
       closeLightbox(doc);
-      doc.removeEventListener("keydown", onKeyDown);
     }
+  };
+
+  activeLightboxCleanup = () => {
+    doc.removeEventListener("keydown", onKeyDown);
   };
 
   backdrop.addEventListener("click", () => {
     closeLightbox(doc);
-    doc.removeEventListener("keydown", onKeyDown);
   });
 
   doc.addEventListener("keydown", onKeyDown);
@@ -252,14 +277,27 @@ export function renderMessagePreviews(
 
   messageEl.setAttribute(PROCESSED_ATTR, "1");
 
-  const candidates = collectLinkCandidates(messageEl);
-  const matches = extractImageMatches(candidates, settings.allowAnimated);
+  const { candidates, hasUnlinkedTextUrl } = collectLinkCandidates(messageEl);
+  if (candidates.length === 0) {
+    return 0;
+  }
+
+  const matches = extractImageMatches(
+    candidates,
+    settings.allowAnimated,
+    MAX_PREVIEWS_PER_MESSAGE,
+  );
   if (matches.length === 0) {
     return 0;
   }
 
   const hiddenElements = settings.hideLinks
-    ? hideMatchedLinks(messageEl, matches, settings.allowAnimated)
+    ? hideMatchedLinks(
+        messageEl,
+        matches,
+        settings.allowAnimated,
+        hasUnlinkedTextUrl,
+      )
     : [];
 
   const doc = messageEl.ownerDocument;

@@ -52,6 +52,17 @@ describe("extractImageMatches", () => {
       "https://i.imgur.com/two.png",
     ]);
   });
+
+  it("caps extracted matches when maxMatches is provided", () => {
+    const matches = extractImageMatches(
+      [
+        "https://a.com/1.png https://a.com/2.png https://a.com/3.png https://a.com/4.png https://a.com/5.png",
+      ],
+      true,
+      4,
+    );
+    expect(matches).toHaveLength(4);
+  });
 });
 
 describe("sanitizeSettings", () => {

@@ -5,55 +5,164 @@ import { clearAllPreviews, renderMessagePreviews } from "./renderer";
 const MESSAGE_SELECTOR =
   '.chat-line__message, [data-a-target="chat-line-message"], .seventv-message';
 
-let currentSettings: ExtensionSettings = { ...DEFAULT_SETTINGS };
+const CHAT_CONTAINER_SELECTOR =
+  '.chat-scrollable-area__message-container, [role="log"].chat-list--default, .seventv-chat-list, [role="log"]';
 
-function scanNode(node: Node): void {
-  if (!(node instanceof Element)) {
+let currentSettings: ExtensionSettings = { ...DEFAULT_SETTINGS };
+let observedContainer: Element | null = null;
+let chatObserver: MutationObserver | null = null;
+let mountObserver: MutationObserver | null = null;
+let containerLifecycleObserver: MutationObserver | null = null;
+
+const pendingNodes = new Set<Element>();
+let flushScheduled = false;
+
+function processElementTree(el: Element): void {
+  if (!el.isConnected) {
     return;
   }
-  if (node.matches(MESSAGE_SELECTOR)) {
-    renderMessagePreviews(node, currentSettings);
+  if (el.matches(MESSAGE_SELECTOR)) {
+    renderMessagePreviews(el, currentSettings);
+    return;
   }
-  const nestedMessages = node.querySelectorAll(MESSAGE_SELECTOR);
+  const nestedMessages = el.querySelectorAll(MESSAGE_SELECTOR);
   for (const msg of nestedMessages) {
     renderMessagePreviews(msg, currentSettings);
   }
 }
 
-function scanAllExisting(): void {
+function flushPendingNodes(): void {
+  flushScheduled = false;
+  if (!currentSettings.enabled || pendingNodes.size === 0) {
+    pendingNodes.clear();
+    return;
+  }
+  for (const el of pendingNodes) {
+    processElementTree(el);
+  }
+  pendingNodes.clear();
+}
+
+function queueNode(node: Node): void {
+  if (node.nodeType !== Node.ELEMENT_NODE) {
+    return;
+  }
+  pendingNodes.add(node as Element);
+  if (!flushScheduled) {
+    flushScheduled = true;
+    requestAnimationFrame(flushPendingNodes);
+  }
+}
+
+function scanAllExisting(root: ParentNode = document): void {
   if (!currentSettings.enabled) {
     return;
   }
-  const messages = document.querySelectorAll(MESSAGE_SELECTOR);
+  const messages = root.querySelectorAll(MESSAGE_SELECTOR);
   for (const msg of messages) {
     renderMessagePreviews(msg, currentSettings);
   }
 }
 
-async function bootstrap(): Promise<void> {
-  currentSettings = await loadSettings();
-  scanAllExisting();
+function detachChatObservers(): void {
+  chatObserver?.disconnect();
+  chatObserver = null;
+  containerLifecycleObserver?.disconnect();
+  containerLifecycleObserver = null;
+  observedContainer = null;
+  pendingNodes.clear();
+}
 
-  const observer = new MutationObserver((mutations) => {
+function attachToChatContainer(container: Element): void {
+  if (observedContainer === container) {
+    return;
+  }
+  detachChatObservers();
+  mountObserver?.disconnect();
+  mountObserver = null;
+
+  observedContainer = container;
+  scanAllExisting(container);
+
+  chatObserver = new MutationObserver((mutations) => {
     if (!currentSettings.enabled) {
       return;
     }
     for (const mutation of mutations) {
       for (const added of mutation.addedNodes) {
-        scanNode(added);
+        queueNode(added);
       }
     }
   });
 
-  observer.observe(document.body, {
+  chatObserver.observe(container, {
     childList: true,
     subtree: true,
   });
 
+  const parent = container.parentElement;
+  if (parent) {
+    containerLifecycleObserver = new MutationObserver(() => {
+      if (observedContainer && !observedContainer.isConnected) {
+        detachChatObservers();
+        ensureChatObserver();
+      }
+    });
+    containerLifecycleObserver.observe(parent, {
+      childList: true,
+      subtree: false,
+    });
+  }
+}
+
+let mountCheckScheduled = false;
+
+function ensureChatObserver(): void {
+  const container = document.querySelector(CHAT_CONTAINER_SELECTOR);
+  if (container) {
+    attachToChatContainer(container);
+    return;
+  }
+
+  if (mountObserver) {
+    return;
+  }
+
+  mountObserver = new MutationObserver(() => {
+    if (mountCheckScheduled) {
+      return;
+    }
+    mountCheckScheduled = true;
+    requestAnimationFrame(() => {
+      mountCheckScheduled = false;
+      const found = document.querySelector(CHAT_CONTAINER_SELECTOR);
+      if (found) {
+        attachToChatContainer(found);
+      }
+    });
+  });
+
+  mountObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+}
+
+async function bootstrap(): Promise<void> {
+  currentSettings = await loadSettings();
+  ensureChatObserver();
+
+  window.addEventListener("popstate", () => {
+    if (observedContainer && !observedContainer.isConnected) {
+      detachChatObservers();
+    }
+    ensureChatObserver();
+  });
+
   onSettingsChange((nextSettings) => {
     currentSettings = nextSettings;
-    clearAllPreviews(document);
-    scanAllExisting();
+    clearAllPreviews(observedContainer ?? document);
+    scanAllExisting(observedContainer ?? document);
   });
 }
 
