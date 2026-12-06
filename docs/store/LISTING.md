@@ -1,50 +1,63 @@
-# Chrome Web Store — Материалы для публикации `imtw`
+# Chrome Web Store — Listing Assets for `imtw`
 
-## 1. Файлы для загрузки в Developer Dashboard
+## 1. Files to Upload in Developer Dashboard
 
-- **Пакет расширения (`.zip`):** соберите через `make package` → файл `imtw-v0.1.0.zip` (в корне архива находится `manifest.json` и папка `icons/`).
-- **Иконка магазина (128×128):** `public/icons/icon128.png`
-- **Скриншоты (1280×800, JPEG, без альфа-канала):**
-  1. `docs/store/screenshot-1-chat-preview.jpg` — превью картинок прямо в чате Twitch (до / после)
-  2. `docs/store/screenshot-2-lightbox.jpg` — полноразмерный лайтбокс по клику и кнопки управления
-  3. `docs/store/screenshot-3-settings.jpg` — popup-настройки без перезагрузки страницы
-- **Малая промо-плитка (440×280, опционально):** `docs/store/promo-tile-440x280.jpg`
+- **Extension package (`.zip`):** run `make package` → `imtw-v0.1.0.zip` (`manifest.json` + `icons/` at archive root).
+- **Store icon (128×128):** `public/icons/icon128.png`
+- **Screenshots (1280×800, JPEG, no alpha):**
+  1. `docs/store/screenshot-1-chat-preview.jpg` — Inline image previews in Twitch chat (Before / After)
+  2. `docs/store/screenshot-2-lightbox.jpg` — One-click lightbox viewer & hover controls
+  3. `docs/store/screenshot-3-settings.jpg` — Live popup settings without page reload
+- **Small promo tile (440×280, optional):** `docs/store/promo-tile-440x280.jpg`
 
 ---
 
-## 2. Store Listing (Тексты карточки)
+## 2. Store Listing Copy (English Primary + Russian)
 
-### Название (Extension name)
+### Extension Name
 
 `imtw — Twitch Chat Image Preview`
 
-### Краткое описание (Summary, до 132 символов)
+### Summary (up to 132 characters)
 
-- **RU (98 символов):** `Показывает безопасные превью картинок по прямым ссылкам прямо в чате Twitch — Live, VOD и 7TV.`
-- **EN (104 символа):** `Renders safe inline image previews for direct links in Twitch chat (Live, VOD, and 7TV) fitted to chat.`
+- **EN (104 chars):** `Renders safe inline image previews for direct links in Twitch chat (Live, VOD, and 7TV) fitted to chat.`
+- **RU (98 chars):** `Показывает безопасные превью картинок по прямым ссылкам прямо в чате Twitch — Live, VOD и 7TV.`
 
-### Подробное описание (Description)
+### Detailed Description (EN)
 
 ```text
-imtw автоматически отображает превью изображений по прямым https-ссылкам прямо в чате Twitch (включая записи стримов VOD и чат 7TV), выравнивая картинки по ширине чата и убирая громоздкие длинные URL.
+imtw automatically renders clean inline image previews for direct https:// image links posted in Twitch chat (including Live streams, VODs, and 7TV chat), fitted neatly to the chat column width.
 
-Основные возможности:
-• Встроенные превью: распознаёт прямые ссылки (.png, .jpg, .jpeg, .webp, .gif, .avif и pbs.twimg.com/media).
-• По ширине чата: аккуратно вписывает картинки в колонку чата или ограничивает их по вашим размерам (80–800 px).
-• Скрытие длинных ссылок: прячет исходный URL под компактной кнопкой-иконкой в углу превью с возможностью раскрыть или скопировать ссылку в 1 клик.
-• Лайтбокс по клику: открывает изображение крупным планом поверх страницы с кнопкой «Открыть оригинал» (закрытие по клику на фон или Escape).
-• Настройки без перезагрузки: переключатели показа картинок, скрытия ссылок, выравнивания по ширине чата, GIF-анимации и лимитов размеров.
-• Лёгкость и контроль памяти: автоочистка старых превью при быстром потоке сообщений и пропуск фоновых вкладок.
-• Безопасность: принимаются только https:// ссылки, изображения загружаются с referrerPolicy="no-referrer", DOM создаётся без innerHTML.
+Key features:
+• Inline image previews: supports direct image links (.png, .jpg, .jpeg, .webp, .gif, .avif) and pbs.twimg.com/media URLs.
+• Fit to chat width: automatically scales previews to the chat width or lets you set custom max width/height (80–800 px).
+• Hide raw links: replaces long URLs with compact hover icons in the preview corner to reveal or copy the original link in one click.
+• One-click lightbox: view any image in full size on top of Twitch with an "Open original" button (close by clicking the backdrop or pressing Escape).
+• Instant settings: toggle image previews, link hiding, chat-width fitting, GIF animation, and size limits without reloading the tab.
+• Lightweight & memory-safe: caps active previews in fast-moving chats and skips mutation processing in background tabs.
+• Privacy-first: https:// only, referrerPolicy="no-referrer", DOM built without innerHTML, and zero telemetry.
 ```
 
-### Категория (Category)
+### Подробное описание (RU — для локализации `ru` в Chrome Web Store)
 
-`Social & Communication` (или `Productivity`)
+```text
+imtw автоматически отображает превью изображений по прямым https-ссылкам прямо в чате Twitch (включая записи стримов VOD и чат 7TV), выравнивая картинки по ширине чата и убирая длинные URL.
+
+Основные возможности:
+• Встроенные превью (.png, .jpg, .jpeg, .webp, .gif, .avif и pbs.twimg.com/media).
+• Выравнивание по ширине чата или настраиваемые лимиты (80–800 px).
+• Скрытие исходных ссылок с кнопками «Показать ссылку» и «Скопировать ссылку» при наведении.
+• Просмотр в лайтбоксе по клику с кнопкой «Открыть оригинал».
+• Настройки без перезагрузки страницы, контроль памяти и загрузка с no-referrer.
+```
+
+### Category
+
+`Social & Communication`
 
 ---
 
-## 3. Privacy Tab (Обоснование разрешений для модерации)
+## 3. Privacy Tab (Permissions Justification)
 
 - **Single purpose description:**
   > Renders inline image previews for direct HTTPS image links inside Twitch chat (`https://www.twitch.tv/*`) with user-configurable display settings.
@@ -56,5 +69,5 @@ imtw автоматически отображает превью изображ
   > Required to inject the content script and stylesheet into Twitch chat pages (live streams and VODs) to detect direct image URLs in chat messages and render inline previews.
 
 - **Data usage certification:**
-  - Расширение **не собирает** и **не передаёт** пользовательские данные.
+  - Does **not** collect or transmit any user data.
   - **Privacy Policy URL:** `https://github.com/x429d/imwt/blob/main/docs/PRIVACY.md`

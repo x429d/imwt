@@ -1,14 +1,20 @@
-# Политика конфиденциальности (Privacy Policy) — imtw
+# Privacy Policy — imtw
 
-**Последнее обновление:** 2026-12-06
+**Last updated:** 2026-12-06
 
-Расширение **imtw — Twitch Chat Image Preview** не собирает, не хранит на удалённых серверах, не продаёт и не передаёт третьим лицам никакие персональные или пользовательские данные.
+The **imtw — Twitch Chat Image Preview** browser extension does not collect, store on remote servers, sell, or share any personal or user data with third parties.
 
-## Какие данные используются
+## Data Usage
 
-- **Настройки расширения (`chrome.storage.sync`):** параметры отображения (`enabled`, `hideLinks`, `fitChatWidth`, `maxWidthPx`, `maxHeightPx`, `allowAnimated`) сохраняются локально в браузере и, при включённой синхронизации профиля, синхронизируются средствами самого браузера.
-- **Просмотр изображений:** при появлении прямой `https://`-ссылки на изображение в чате `https://www.twitch.tv/*` браузер загружает картинку напрямую с указанного в сообщении URL с политикой `referrerPolicy="no-referrer"`. Расширение не использует собственные прокси-серверы и не отправляет телеметрию или аналитику.
+- **Extension settings (`chrome.storage.sync`):** Display preferences (`enabled`, `hideLinks`, `fitChatWidth`, `maxWidthPx`, `maxHeightPx`, `allowAnimated`) are stored locally in your browser and synced only through your browser profile sync if enabled.
+- **Image loading:** When a direct `https://` image link appears in Twitch chat (`https://www.twitch.tv/*`), your browser fetches the image directly from the posted URL with `referrerPolicy="no-referrer"`. The extension uses no backend proxy servers and collects zero analytics or telemetry.
 
-## Контакты
+## Contact
 
-По вопросам конфиденциальности и безопасности: https://github.com/x429d/imwt/issues
+For privacy or security questions, open an issue at: https://github.com/x429d/imwt/issues
+
+---
+
+# Политика конфиденциальности (RU)
+
+Расширение **imtw — Twitch Chat Image Preview** не собирает, не хранит на удалённых серверах и не передаёт третьим лицам никакие пользовательские данные. Настройки сохраняются локально через `chrome.storage.sync`, а картинки загружаются напрямую с указанных `https://` URL с политикой `referrerPolicy="no-referrer"`.
