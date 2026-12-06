@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "imtw — Twitch Chat Image Preview",
+  "name": "Twitch Chat Image Preview — imtw",
   "version": "0.1.0",
   "description": "Renders safe inline image previews for direct links in Twitch chat (Live, VOD, and 7TV).",
   "permissions": ["storage"],
