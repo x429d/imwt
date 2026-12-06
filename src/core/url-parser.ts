@@ -11,6 +11,7 @@ const DIRECT_IMAGE_EXTENSIONS = new Set([
   ".png",
   ".jpg",
   ".jpeg",
+  ".jfif",
   ".webp",
   ".gif",
   ".avif",

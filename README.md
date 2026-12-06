@@ -18,7 +18,7 @@
 
 ## Features
 
-- **Inline previews** for direct `https://` image (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`), video (`.mp4`) URLs, and `pbs.twimg.com/media/*?format=...`.
+- **Inline previews** for direct `https://` image (`.png`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.gif`, `.avif`), video (`.mp4`) URLs, and `pbs.twimg.com/media/*?format=...`.
 - **Fit to chat width** by default (`fitChatWidth: true`), or configurable `maxWidthPx` / `maxHeightPx` (`80–800px`).
 - **Hide raw links** (`hideLinks: true` by default) with hover action buttons to reveal or copy the original URL, plus automatic link restoration if an image fails to load.
 - **Lightbox viewer** on click with an "Open original" link (close via backdrop click or `Escape`).

@@ -14,6 +14,16 @@ describe("resolveImageUrl", () => {
     expect(
       resolveImageUrl("https://cdn.example.com/PIC.PNG?w=400")?.mediaType,
     ).toBe("image");
+    expect(resolveImageUrl("https://cdn.example.com/photo.jfif")).toEqual({
+      originalUrl: "https://cdn.example.com/photo.jfif",
+      imageUrl: "https://cdn.example.com/photo.jfif",
+      isAnimated: false,
+      mediaType: "image",
+    });
+    expect(
+      resolveImageUrl("https://cdn.example.com/PHOTO.JFIF?size=orig")
+        ?.mediaType,
+    ).toBe("image");
   });
 
   it("strips trailing punctuation from chat URLs", () => {
