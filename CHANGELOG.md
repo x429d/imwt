@@ -11,6 +11,7 @@
 
 - Иконки расширения (`16x16`, `48x48`, `128x128`) в `public/icons/` и `public/manifest.json`.
 - Материалы для публикации в Chrome Web Store: скриншоты (`1280x800`), промо-плитка (`440x280`), описание карточки и обоснование разрешений (`docs/store/`), а также политика конфиденциальности (`docs/PRIVACY.md`).
+- Документация и шаблоны для open-source: `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, GitHub Actions CI (`.github/workflows/ci.yml`), шаблоны issues и PR.
 
 ## [0.1.0] - 2026-12-06
 

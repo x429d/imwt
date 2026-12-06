@@ -2,6 +2,15 @@
   "name": "imtw",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x429d/imwt.git"
+  },
+  "homepage": "https://github.com/x429d/imwt#readme",
+  "bugs": {
+    "url": "https://github.com/x429d/imwt/issues"
+  },
   "description": "Chromium/Helium MV3 extension to render linked images inline in Twitch chat",
   "type": "module",
   "scripts": {
