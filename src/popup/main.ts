@@ -1,6 +1,18 @@
+import { t } from "../shared/i18n";
 import { loadSettings, saveSettings } from "../shared/storage";
 
+function applyPopupTranslations(): void {
+  const elements = document.querySelectorAll<HTMLElement>("[data-i18n]");
+  for (const el of elements) {
+    const key = el.getAttribute("data-i18n");
+    if (key) {
+      el.textContent = t(key, el.textContent ?? "");
+    }
+  }
+}
+
 async function initPopup(): Promise<void> {
+  applyPopupTranslations();
   const enabledInput = document.getElementById(
     "enabled",
   ) as HTMLInputElement | null;
@@ -58,7 +70,7 @@ async function initPopup(): Promise<void> {
     maxWidthInput.value = String(updated.maxWidthPx);
     maxHeightInput.value = String(updated.maxHeightPx);
     if (statusEl) {
-      statusEl.textContent = "Сохранено";
+      statusEl.textContent = t("statusSaved", "Saved");
     }
   };
 

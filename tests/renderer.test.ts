@@ -39,9 +39,9 @@ describe("renderMessagePreviews", () => {
       "button.imtw-link-copy",
     );
     const revealedList = msg.querySelector<HTMLElement>(".imtw-revealed-links");
-    expect(toggle?.getAttribute("aria-label")).toBe("Показать ссылку");
+    expect(toggle?.getAttribute("aria-label")).toBe("Show link");
     expect(toggle?.querySelector("svg.imtw-icon")).not.toBeNull();
-    expect(copyBtn?.getAttribute("aria-label")).toBe("Скопировать ссылку");
+    expect(copyBtn?.getAttribute("aria-label")).toBe("Copy link");
     expect(copyBtn?.querySelector("svg.imtw-icon")).not.toBeNull();
     expect(revealedList?.hidden).toBe(true);
 
@@ -54,7 +54,7 @@ describe("renderMessagePreviews", () => {
     );
 
     toggle?.click();
-    expect(toggle?.getAttribute("aria-label")).toBe("Скрыть ссылку");
+    expect(toggle?.getAttribute("aria-label")).toBe("Hide link");
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     expect(actions?.classList.contains("imtw-link-actions--visible")).toBe(
       true,

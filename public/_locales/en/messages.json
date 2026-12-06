@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Twitch Chat Image Preview — imtw"
+  },
+  "extDescription": {
+    "message": "Renders safe inline image previews for direct links in Twitch chat (Live, VOD, and 7TV)."
+  },
+  "popupTitle": {
+    "message": "imtw — Settings"
+  },
+  "popupHeading": {
+    "message": "imtw — Chat Images"
+  },
+  "labelEnabled": {
+    "message": "Show images"
+  },
+  "labelHideLinks": {
+    "message": "Hide links"
+  },
+  "labelFitChatWidth": {
+    "message": "Fit chat width"
+  },
+  "labelAllowAnimated": {
+    "message": "Animation (GIF)"
+  },
+  "labelMaxWidth": {
+    "message": "Max width (px)"
+  },
+  "labelMaxHeight": {
+    "message": "Max height (px)"
+  },
+  "statusSaved": {
+    "message": "Saved"
+  },
+  "showLink": {
+    "message": "Show link"
+  },
+  "hideLink": {
+    "message": "Hide link"
+  },
+  "copyLink": {
+    "message": "Copy link"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "lightboxImageAlt": {
+    "message": "Enlarged chat image"
+  },
+  "openOriginal": {
+    "message": "Open original"
+  },
+  "openImage": {
+    "message": "Open image"
+  },
+  "previewImageAlt": {
+    "message": "Linked image in chat"
+  }
+}

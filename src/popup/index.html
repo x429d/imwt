@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>imtw — Настройки</title>
+    <title data-i18n="popupTitle">imtw — Settings</title>
     <style>
       body {
         width: 280px;
@@ -45,29 +45,29 @@
     </style>
   </head>
   <body>
-    <h1>imtw — картинки в чате</h1>
+    <h1 data-i18n="popupHeading">imtw — Chat Images</h1>
     <label class="field">
-      <span>Показывать картинки</span>
+      <span data-i18n="labelEnabled">Show images</span>
       <input id="enabled" type="checkbox" />
     </label>
     <label class="field">
-      <span>Скрывать ссылки</span>
+      <span data-i18n="labelHideLinks">Hide links</span>
       <input id="hideLinks" type="checkbox" />
     </label>
     <label class="field">
-      <span>По ширине чата</span>
+      <span data-i18n="labelFitChatWidth">Fit chat width</span>
       <input id="fitChatWidth" type="checkbox" />
     </label>
     <label class="field">
-      <span>Анимация (GIF)</span>
+      <span data-i18n="labelAllowAnimated">Animation (GIF)</span>
       <input id="allowAnimated" type="checkbox" />
     </label>
     <label class="field">
-      <span>Макс. ширина (px)</span>
+      <span data-i18n="labelMaxWidth">Max width (px)</span>
       <input id="maxWidthPx" type="number" min="80" max="800" step="10" />
     </label>
     <label class="field">
-      <span>Макс. высота (px)</span>
+      <span data-i18n="labelMaxHeight">Max height (px)</span>
       <input id="maxHeightPx" type="number" min="80" max="800" step="10" />
     </label>
     <div id="status" class="status"></div>

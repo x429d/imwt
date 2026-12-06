@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Twitch Chat Image Preview — imtw",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "version": "0.1.0",
-  "description": "Renders safe inline image previews for direct links in Twitch chat (Live, VOD, and 7TV).",
+  "description": "__MSG_extDescription__",
   "permissions": ["storage"],
   "host_permissions": ["https://www.twitch.tv/*"],
   "icons": {

@@ -4,6 +4,7 @@ import {
   type ImageMatch,
   resolveImageUrl,
 } from "../core/url-parser";
+import { t } from "../shared/i18n";
 
 const PROCESSED_ATTR = "data-imtw-processed";
 const PREVIEW_LIST_CLASS = "imtw-preview-list";
@@ -371,9 +372,9 @@ function createCardLinkControls(
   doc: Document,
   match: ImageMatch,
 ): CardOverlayControls {
-  const showLabel = "Показать ссылку";
-  const hideLabel = "Скрыть ссылку";
-  const copyLabel = "Скопировать ссылку";
+  const showLabel = t("showLink", "Show link");
+  const hideLabel = t("hideLink", "Hide link");
+  const copyLabel = t("copyLink", "Copy link");
 
   const actions = doc.createElement("div");
   actions.className = "imtw-link-actions";
@@ -439,8 +440,9 @@ function createCardLinkControls(
       }
       replaceIcon(copyBtn, doc, CHECK_ICON_SHAPES);
       copyBtn.classList.add("imtw-link-copy--copied");
-      copyBtn.title = "Скопировано";
-      copyBtn.setAttribute("aria-label", "Скопировано");
+      const copiedLabel = t("copied", "Copied");
+      copyBtn.title = copiedLabel;
+      copyBtn.setAttribute("aria-label", copiedLabel);
       syncActionsVisibility(true);
 
       copyTimer = setTimeout(() => {
@@ -485,7 +487,7 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   const fullImg = doc.createElement("img");
   fullImg.className = "imtw-lightbox-image";
   fullImg.src = imageUrl;
-  fullImg.alt = "Увеличенное изображение из чата";
+  fullImg.alt = t("lightboxImageAlt", "Enlarged chat image");
   fullImg.decoding = "async";
   fullImg.referrerPolicy = "no-referrer";
 
@@ -494,7 +496,7 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   openOriginal.href = imageUrl;
   openOriginal.target = "_blank";
   openOriginal.rel = "noopener noreferrer";
-  openOriginal.textContent = "Открыть оригинал";
+  openOriginal.textContent = t("openOriginal", "Open original");
   openOriginal.addEventListener("click", (event) => {
     event.stopPropagation();
   });
@@ -584,11 +586,11 @@ export function renderMessagePreviews(
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "imtw-preview-button";
-    button.setAttribute("aria-label", "Открыть изображение");
+    button.setAttribute("aria-label", t("openImage", "Open image"));
 
     const img = doc.createElement("img");
     img.className = "imtw-preview-image";
-    img.alt = "Изображение из ссылки в чате";
+    img.alt = t("previewImageAlt", "Linked image in chat");
     img.loading = "lazy";
     img.decoding = "async";
     img.referrerPolicy = "no-referrer";

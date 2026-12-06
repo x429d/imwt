@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Twitch Chat Image Preview — imtw"
+  },
+  "extDescription": {
+    "message": "Отображает безопасные превью картинок по прямым ссылкам прямо в чате Twitch (Live, VOD и 7TV)."
+  },
+  "popupTitle": {
+    "message": "imtw — Настройки"
+  },
+  "popupHeading": {
+    "message": "imtw — картинки в чате"
+  },
+  "labelEnabled": {
+    "message": "Показывать картинки"
+  },
+  "labelHideLinks": {
+    "message": "Скрывать ссылки"
+  },
+  "labelFitChatWidth": {
+    "message": "По ширине чата"
+  },
+  "labelAllowAnimated": {
+    "message": "Анимация (GIF)"
+  },
+  "labelMaxWidth": {
+    "message": "Макс. ширина (px)"
+  },
+  "labelMaxHeight": {
+    "message": "Макс. высота (px)"
+  },
+  "statusSaved": {
+    "message": "Сохранено"
+  },
+  "showLink": {
+    "message": "Показать ссылку"
+  },
+  "hideLink": {
+    "message": "Скрыть ссылку"
+  },
+  "copyLink": {
+    "message": "Скопировать ссылку"
+  },
+  "copied": {
+    "message": "Скопировано"
+  },
+  "lightboxImageAlt": {
+    "message": "Увеличенное изображение из чата"
+  },
+  "openOriginal": {
+    "message": "Открыть оригинал"
+  },
+  "openImage": {
+    "message": "Открыть изображение"
+  },
+  "previewImageAlt": {
+    "message": "Изображение из ссылки в чате"
+  }
+}
