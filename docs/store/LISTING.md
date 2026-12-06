@@ -29,7 +29,7 @@
 imtw automatically renders clean inline image previews for direct https:// image links posted in Twitch chat (including Live streams, VODs, and 7TV chat), fitted neatly to the chat column width.
 
 Key features:
-• Inline image previews: supports direct image links (.png, .jpg, .jpeg, .webp, .gif, .avif) and pbs.twimg.com/media URLs.
+• Inline image previews: automatically displays standard web image formats and Twitter/X media links directly in chat.
 • Fit to chat width: automatically scales previews to the chat width or lets you set custom max width/height (80–800 px).
 • Hide raw links: replaces long URLs with compact hover icons in the preview corner to reveal or copy the original link in one click.
 • One-click lightbox: view any image in full size on top of Twitch with an "Open original" button (close by clicking the backdrop or pressing Escape).
@@ -44,7 +44,7 @@ Key features:
 imtw автоматически отображает превью изображений по прямым https-ссылкам прямо в чате Twitch (включая записи стримов VOD и чат 7TV), выравнивая картинки по ширине чата и убирая длинные URL.
 
 Основные возможности:
-• Встроенные превью (.png, .jpg, .jpeg, .webp, .gif, .avif и pbs.twimg.com/media).
+• Встроенные превью: автоматически показывает распространённые веб-форматы картинок и медиассылки прямо в чате.
 • Выравнивание по ширине чата или настраиваемые лимиты (80–800 px).
 • Скрытие исходных ссылок с кнопками «Показать ссылку» и «Скопировать ссылку» при наведении.
 • Просмотр в лайтбоксе по клику с кнопкой «Открыть оригинал».
