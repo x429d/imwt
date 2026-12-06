@@ -523,11 +523,14 @@ export function renderMessagePreviews(
   messageEl: Element,
   settings: ExtensionSettings,
 ): number {
-  if (!settings.enabled || messageEl.getAttribute(PROCESSED_ATTR) === "1") {
+  if (
+    !settings.enabled ||
+    messageEl.getAttribute(PROCESSED_ATTR) === "1" ||
+    messageEl.closest(`[${PROCESSED_ATTR}="1"]`) !== null ||
+    messageEl.querySelector(`.${PREVIEW_LIST_CLASS}`) !== null
+  ) {
     return 0;
   }
-
-  messageEl.setAttribute(PROCESSED_ATTR, "1");
 
   const { candidates, hasUnlinkedTextUrl } = collectLinkCandidates(messageEl);
   if (candidates.length === 0) {
@@ -542,6 +545,8 @@ export function renderMessagePreviews(
   if (matches.length === 0) {
     return 0;
   }
+
+  messageEl.setAttribute(PROCESSED_ATTR, "1");
 
   const scrollerBefore = findScrollContainer(messageEl);
   const wasNearBottom =

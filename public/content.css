@@ -1,7 +1,9 @@
 .imtw-link-hidden,
 .chat-line__message .imtw-link-hidden,
 [data-a-target="chat-line-message"] .imtw-link-hidden,
-.seventv-message .imtw-link-hidden {
+.seventv-message .imtw-link-hidden,
+.vod-message .imtw-link-hidden,
+.video-chat__message .imtw-link-hidden {
   display: none;
 }
 
@@ -18,6 +20,11 @@
   flex-basis: 100%;
   flex-direction: column;
   align-items: stretch;
+}
+
+.vod-message:has(> .imtw-preview-list--full),
+[class*="vod-message"]:has(> .imtw-preview-list--full) {
+  flex-wrap: wrap;
 }
 
 .imtw-preview-button {

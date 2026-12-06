@@ -255,4 +255,54 @@ describe("renderMessagePreviews", () => {
       messages[2]?.querySelector("a")?.classList.contains("imtw-link-hidden"),
     ).toBe(true);
   });
+
+  it("renders once on nested VOD message selectors without duplicating previews", () => {
+    document.body.innerHTML = `
+      <div class="video-chat__message-list-wrapper">
+        <ul>
+          <li>
+            <div class="vod-message" data-test-selector="message-layout">
+              <div class="video-chat__message">
+                <a href="https://i.imgur.com/vod-demo.png">https://i.imgur.com/vod-demo.png</a>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    `;
+
+    const outer = document.querySelector(".vod-message");
+    const inner = document.querySelector(".video-chat__message");
+    expect(outer).not.toBeNull();
+    expect(inner).not.toBeNull();
+    if (!outer || !inner) return;
+
+    expect(renderMessagePreviews(outer, DEFAULT_SETTINGS)).toBe(1);
+    expect(renderMessagePreviews(inner, DEFAULT_SETTINGS)).toBe(0);
+    expect(document.querySelectorAll(".imtw-preview-card")).toHaveLength(1);
+  });
+
+  it("allows re-processing a message if its image URL arrives in a second DOM hydration pass", () => {
+    document.body.innerHTML = `
+      <li class="vod-message">
+        <span class="author">JiglioNero:</span>
+      </li>
+    `;
+
+    const msg = document.querySelector(".vod-message");
+    expect(msg).not.toBeNull();
+    if (!msg) return;
+
+    // First hydration pass has no link yet
+    expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(0);
+
+    // Second hydration pass adds plain-text Discord URL
+    const textSpan = document.createElement("span");
+    textSpan.textContent =
+      "https://media.discordapp.net/attachments/1/2/pic.png?format=webp";
+    msg.appendChild(textSpan);
+
+    expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(1);
+    expect(msg.querySelectorAll(".imtw-preview-card")).toHaveLength(1);
+  });
 });

@@ -3,11 +3,29 @@ import { loadSettings, onSettingsChange } from "../shared/storage";
 import { clearAllPreviews, renderMessagePreviews } from "./renderer";
 
 const MESSAGE_SELECTOR =
-  '.chat-line__message, [data-a-target="chat-line-message"], .seventv-message';
+  '.chat-line__message, [data-a-target="chat-line-message"], .seventv-message, .vod-message, [data-test-selector="message-layout"], .video-chat__message, .video-chat__message-list-wrapper li, [class*="vod-message"]';
 
-const CHAT_CONTAINER_SELECTOR =
-  '.chat-scrollable-area__message-container, [role="log"].chat-list--default, .seventv-chat-list, [role="log"]';
+const CHAT_CONTAINER_SELECTORS = [
+  ".chat-scrollable-area__message-container",
+  ".seventv-chat-list",
+  ".video-chat__message-list-wrapper",
+  '[data-test-selector="video-chat-message-list-wrapper"]',
+  '[class*="video-chat__message-list"]',
+  '[role="log"].chat-list--default',
+  '[data-a-target="chat-scroller"]',
+  ".video-chat",
+] as const;
 const MAX_PENDING_NODES = 120;
+
+function findChatContainer(): Element | null {
+  for (const selector of CHAT_CONTAINER_SELECTORS) {
+    const el = document.querySelector(selector);
+    if (el) {
+      return el;
+    }
+  }
+  return null;
+}
 
 let currentSettings: ExtensionSettings = { ...DEFAULT_SETTINGS };
 let observedContainer: Element | null = null;
@@ -27,8 +45,15 @@ function processElementTree(el: Element): void {
     return;
   }
   const nestedMessages = el.querySelectorAll(MESSAGE_SELECTOR);
-  for (const msg of nestedMessages) {
-    renderMessagePreviews(msg, currentSettings);
+  if (nestedMessages.length > 0) {
+    for (const msg of nestedMessages) {
+      renderMessagePreviews(msg, currentSettings);
+    }
+    return;
+  }
+  const parentMessage = el.closest(MESSAGE_SELECTOR);
+  if (parentMessage) {
+    renderMessagePreviews(parentMessage, currentSettings);
   }
 }
 
@@ -97,7 +122,15 @@ function attachToChatContainer(container: Element): void {
     }
     for (const mutation of mutations) {
       for (const added of mutation.addedNodes) {
-        queueNode(added);
+        if (added.nodeType === Node.ELEMENT_NODE) {
+          queueNode(added);
+        } else if (
+          added.nodeType === Node.TEXT_NODE &&
+          added.nodeValue?.includes("https://") &&
+          mutation.target.nodeType === Node.ELEMENT_NODE
+        ) {
+          queueNode(mutation.target);
+        }
       }
     }
   });
@@ -125,7 +158,7 @@ function attachToChatContainer(container: Element): void {
 let mountCheckScheduled = false;
 
 function ensureChatObserver(): void {
-  const container = document.querySelector(CHAT_CONTAINER_SELECTOR);
+  const container = findChatContainer();
   if (container) {
     attachToChatContainer(container);
     return;
@@ -142,7 +175,7 @@ function ensureChatObserver(): void {
     mountCheckScheduled = true;
     requestAnimationFrame(() => {
       mountCheckScheduled = false;
-      const found = document.querySelector(CHAT_CONTAINER_SELECTOR);
+      const found = findChatContainer();
       if (found) {
         attachToChatContainer(found);
       }
@@ -155,16 +188,39 @@ function ensureChatObserver(): void {
   });
 }
 
+let routeReattachTimer: ReturnType<typeof setTimeout> | null = null;
+
+function handleRouteChange(): void {
+  if (observedContainer && !observedContainer.isConnected) {
+    detachChatObservers();
+    ensureChatObserver();
+    return;
+  }
+  if (routeReattachTimer) {
+    clearTimeout(routeReattachTimer);
+  }
+  const previousContainer = observedContainer;
+  routeReattachTimer = setTimeout(() => {
+    routeReattachTimer = null;
+    const latestContainer = findChatContainer();
+    if (
+      (observedContainer && !observedContainer.isConnected) ||
+      (latestContainer && latestContainer !== previousContainer)
+    ) {
+      detachChatObservers();
+    }
+    ensureChatObserver();
+  }, 250);
+}
+
 async function bootstrap(): Promise<void> {
   currentSettings = await loadSettings();
   ensureChatObserver();
 
-  window.addEventListener("popstate", () => {
-    if (observedContainer && !observedContainer.isConnected) {
-      detachChatObservers();
-    }
-    ensureChatObserver();
-  });
+  window.addEventListener("popstate", handleRouteChange);
+
+  const nav = (window as unknown as { navigation?: EventTarget }).navigation;
+  nav?.addEventListener("currententrychange", handleRouteChange);
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
