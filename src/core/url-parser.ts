@@ -1,10 +1,13 @@
+export type MediaType = "image" | "video";
+
 export interface ImageMatch {
   originalUrl: string;
   imageUrl: string;
   isAnimated: boolean;
+  mediaType: MediaType;
 }
 
-const DIRECT_EXTENSIONS = new Set([
+const DIRECT_IMAGE_EXTENSIONS = new Set([
   ".png",
   ".jpg",
   ".jpeg",
@@ -12,6 +15,8 @@ const DIRECT_EXTENSIONS = new Set([
   ".gif",
   ".avif",
 ]);
+
+const DIRECT_VIDEO_EXTENSIONS = new Set([".mp4"]);
 
 const TWITTER_FORMATS = new Set(["png", "jpg", "jpeg", "webp"]);
 
@@ -54,8 +59,10 @@ export function resolveImageUrl(
   }
 
   const ext = getPathExtension(parsed.pathname);
-  if (DIRECT_EXTENSIONS.has(ext)) {
-    const isAnimated = ext === ".gif";
+  const isImage = DIRECT_IMAGE_EXTENSIONS.has(ext);
+  const isVideo = DIRECT_VIDEO_EXTENSIONS.has(ext);
+  if (isImage || isVideo) {
+    const isAnimated = ext === ".gif" || isVideo;
     if (isAnimated && !allowAnimated) {
       return null;
     }
@@ -63,6 +70,7 @@ export function resolveImageUrl(
       originalUrl: cleaned,
       imageUrl: parsed.toString(),
       isAnimated,
+      mediaType: isVideo ? "video" : "image",
     };
   }
 
@@ -76,6 +84,7 @@ export function resolveImageUrl(
         originalUrl: cleaned,
         imageUrl: parsed.toString(),
         isAnimated: false,
+        mediaType: "image",
       };
     }
   }

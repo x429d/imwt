@@ -2,6 +2,7 @@ import type { ExtensionSettings } from "../core/settings";
 import {
   extractImageMatches,
   type ImageMatch,
+  type MediaType,
   resolveImageUrl,
 } from "../core/url-parser";
 import { t } from "../shared/i18n";
@@ -24,13 +25,31 @@ interface ActivePreviewEntry {
 
 const activePreviewsByDoc = new WeakMap<Document, ActivePreviewEntry[]>();
 
-function releaseCardImages(root: ParentNode): void {
+function releaseCardMedia(root: ParentNode): void {
   const images =
     root instanceof Element
       ? root.getElementsByTagName("img")
       : root.querySelectorAll("img");
   for (const img of images) {
     img.removeAttribute("src");
+  }
+
+  const videos =
+    root instanceof Element
+      ? root.getElementsByTagName("video")
+      : root.querySelectorAll("video");
+  for (const video of videos) {
+    try {
+      video.pause();
+    } catch {
+      // Ignore in environments without media playback support (e.g. jsdom)
+    }
+    video.removeAttribute("src");
+    try {
+      video.load();
+    } catch {
+      // Ignore in environments without media playback support (e.g. jsdom)
+    }
   }
 }
 
@@ -44,7 +63,7 @@ function getActiveEntries(doc: Document): ActivePreviewEntry[] {
 }
 
 function evictEntry(entry: ActivePreviewEntry): void {
-  releaseCardImages(entry.card);
+  releaseCardMedia(entry.card);
   entry.card.remove();
   if (entry.container.childElementCount === 0) {
     entry.container.remove();
@@ -62,7 +81,7 @@ function pruneAndEnforceBudget(doc: Document, incomingCount: number): void {
       entries[writeIdx] = entry;
       writeIdx += 1;
     } else {
-      releaseCardImages(entry.card);
+      releaseCardMedia(entry.card);
       entry.hiddenElements = [];
     }
   }
@@ -471,11 +490,16 @@ export function closeLightbox(doc: Document = document): void {
   }
   const existing = doc.getElementById(LIGHTBOX_ID);
   if (existing) {
+    releaseCardMedia(existing);
     existing.remove();
   }
 }
 
-export function openLightbox(imageUrl: string, doc: Document = document): void {
+export function openLightbox(
+  mediaUrl: string,
+  doc: Document = document,
+  mediaType: MediaType = "image",
+): void {
   closeLightbox(doc);
 
   const backdrop = doc.createElement("div");
@@ -484,16 +508,32 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   backdrop.setAttribute("role", "dialog");
   backdrop.setAttribute("aria-modal", "true");
 
-  const fullImg = doc.createElement("img");
-  fullImg.className = "imtw-lightbox-image";
-  fullImg.src = imageUrl;
-  fullImg.alt = t("lightboxImageAlt", "Enlarged chat image");
-  fullImg.decoding = "async";
-  fullImg.referrerPolicy = "no-referrer";
+  let mediaEl: HTMLElement;
+  if (mediaType === "video") {
+    const fullVideo = doc.createElement("video");
+    fullVideo.className = "imtw-lightbox-video";
+    fullVideo.src = mediaUrl;
+    fullVideo.controls = true;
+    fullVideo.autoplay = true;
+    fullVideo.loop = true;
+    fullVideo.playsInline = true;
+    fullVideo.addEventListener("click", (event) => {
+      event.stopPropagation();
+    });
+    mediaEl = fullVideo;
+  } else {
+    const fullImg = doc.createElement("img");
+    fullImg.className = "imtw-lightbox-image";
+    fullImg.src = mediaUrl;
+    fullImg.alt = t("lightboxImageAlt", "Enlarged chat image");
+    fullImg.decoding = "async";
+    fullImg.referrerPolicy = "no-referrer";
+    mediaEl = fullImg;
+  }
 
   const openOriginal = doc.createElement("a");
   openOriginal.className = "imtw-lightbox-link";
-  openOriginal.href = imageUrl;
+  openOriginal.href = mediaUrl;
   openOriginal.target = "_blank";
   openOriginal.rel = "noopener noreferrer";
   openOriginal.textContent = t("openOriginal", "Open original");
@@ -516,9 +556,57 @@ export function openLightbox(imageUrl: string, doc: Document = document): void {
   });
 
   doc.addEventListener("keydown", onKeyDown);
-  backdrop.appendChild(fullImg);
+  backdrop.appendChild(mediaEl);
   backdrop.appendChild(openOriginal);
   doc.body.appendChild(backdrop);
+}
+
+function createPreviewMedia(
+  doc: Document,
+  match: ImageMatch,
+  settings: ExtensionSettings,
+  onMediaLoad: (mediaHeight: number) => void,
+  onMediaError: () => void,
+): HTMLElement {
+  const applySizeConstraints = (el: HTMLElement): void => {
+    if (!settings.fitChatWidth) {
+      el.style.maxWidth = `${settings.maxWidthPx}px`;
+    }
+    el.style.maxHeight = `${settings.maxHeightPx}px`;
+  };
+
+  if (match.mediaType === "video") {
+    const video = doc.createElement("video");
+    video.className = "imtw-preview-video";
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute("muted", "");
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    applySizeConstraints(video);
+    video.addEventListener("loadedmetadata", () => {
+      onMediaLoad(video.videoHeight || 0);
+    });
+    video.addEventListener("error", onMediaError);
+    video.src = match.imageUrl;
+    return video;
+  }
+
+  const img = doc.createElement("img");
+  img.className = "imtw-preview-image";
+  img.alt = t("previewImageAlt", "Linked image in chat");
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  applySizeConstraints(img);
+  img.addEventListener("load", () => {
+    onMediaLoad(img.height || 0);
+  });
+  img.addEventListener("error", onMediaError);
+  img.src = match.imageUrl;
+  return img;
 }
 
 export function renderMessagePreviews(
@@ -586,51 +674,48 @@ export function renderMessagePreviews(
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "imtw-preview-button";
-    button.setAttribute("aria-label", t("openImage", "Open image"));
+    button.setAttribute(
+      "aria-label",
+      match.mediaType === "video"
+        ? t("openVideo", "Open video")
+        : t("openImage", "Open image"),
+    );
 
-    const img = doc.createElement("img");
-    img.className = "imtw-preview-image";
-    img.alt = t("previewImageAlt", "Linked image in chat");
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.referrerPolicy = "no-referrer";
-    if (!settings.fitChatWidth) {
-      img.style.maxWidth = `${settings.maxWidthPx}px`;
-    }
-    img.style.maxHeight = `${settings.maxHeightPx}px`;
-
-    img.addEventListener("load", () => {
-      const scroller = findScrollContainer(messageEl);
-      if (!scroller) {
-        return;
-      }
-      const addedHeight =
-        button.offsetHeight || card.offsetHeight || img.height || 0;
-      const distanceBeforeLoad = getDistanceFromBottom(scroller) - addedHeight;
-      if (distanceBeforeLoad <= SCROLL_BOTTOM_TOLERANCE_PX) {
-        scrollToBottom(scroller);
-      }
-    });
-
-    img.addEventListener("error", () => {
-      releaseCardImages(card);
-      card.remove();
-      activeImages -= 1;
-      if (activeImages <= 0) {
-        container.remove();
-        restoreHiddenLinks(hiddenElements);
-      }
-    });
-
-    img.src = match.imageUrl;
+    const mediaEl = createPreviewMedia(
+      doc,
+      match,
+      settings,
+      (mediaHeight) => {
+        const scroller = findScrollContainer(messageEl);
+        if (!scroller) {
+          return;
+        }
+        const addedHeight =
+          button.offsetHeight || card.offsetHeight || mediaHeight;
+        const distanceBeforeLoad =
+          getDistanceFromBottom(scroller) - addedHeight;
+        if (distanceBeforeLoad <= SCROLL_BOTTOM_TOLERANCE_PX) {
+          scrollToBottom(scroller);
+        }
+      },
+      () => {
+        releaseCardMedia(card);
+        card.remove();
+        activeImages -= 1;
+        if (activeImages <= 0) {
+          container.remove();
+          restoreHiddenLinks(hiddenElements);
+        }
+      },
+    );
 
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      openLightbox(match.imageUrl, doc);
+      openLightbox(match.imageUrl, doc, match.mediaType);
     });
 
-    button.appendChild(img);
+    button.appendChild(mediaEl);
     stage.appendChild(button);
 
     if (showCornerControls) {
@@ -659,7 +744,7 @@ export function clearAllPreviews(root: ParentNode = document): void {
     const entries = activePreviewsByDoc.get(doc);
     if (entries) {
       for (const entry of entries) {
-        releaseCardImages(entry.card);
+        releaseCardMedia(entry.card);
         entry.hiddenElements = [];
       }
       activePreviewsByDoc.delete(doc);
@@ -667,7 +752,7 @@ export function clearAllPreviews(root: ParentNode = document): void {
   }
   const lists = root.querySelectorAll(`.${PREVIEW_LIST_CLASS}`);
   for (const list of lists) {
-    releaseCardImages(list);
+    releaseCardMedia(list);
     list.remove();
   }
   const hiddenLinks = root.querySelectorAll(`.${HIDDEN_LINK_CLASS}`);

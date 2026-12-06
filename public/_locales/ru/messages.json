@@ -21,7 +21,7 @@
     "message": "По ширине чата"
   },
   "labelAllowAnimated": {
-    "message": "Анимация (GIF)"
+    "message": "Анимация (GIF / MP4)"
   },
   "labelMaxWidth": {
     "message": "Макс. ширина (px)"
@@ -52,6 +52,9 @@
   },
   "openImage": {
     "message": "Открыть изображение"
+  },
+  "openVideo": {
+    "message": "Открыть видео"
   },
   "previewImageAlt": {
     "message": "Изображение из ссылки в чате"

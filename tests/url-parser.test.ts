@@ -9,7 +9,11 @@ describe("resolveImageUrl", () => {
       originalUrl: "https://i.imgur.com/cat123.png",
       imageUrl: "https://i.imgur.com/cat123.png",
       isAnimated: false,
+      mediaType: "image",
     });
+    expect(
+      resolveImageUrl("https://cdn.example.com/PIC.PNG?w=400")?.mediaType,
+    ).toBe("image");
   });
 
   it("strips trailing punctuation from chat URLs", () => {
@@ -30,6 +34,23 @@ describe("resolveImageUrl", () => {
     ).toBe(true);
   });
 
+  it("supports direct https mp4 video URLs and respects allowAnimated", () => {
+    const match = resolveImageUrl("https://cdn.example.com/clip.mp4?tag=1");
+    expect(match).toEqual({
+      originalUrl: "https://cdn.example.com/clip.mp4?tag=1",
+      imageUrl: "https://cdn.example.com/clip.mp4?tag=1",
+      isAnimated: true,
+      mediaType: "video",
+    });
+    expect(resolveImageUrl("https://cdn.example.com/CLIP.MP4")?.mediaType).toBe(
+      "video",
+    );
+    expect(
+      resolveImageUrl("https://cdn.example.com/clip.mp4", false),
+    ).toBeNull();
+    expect(resolveImageUrl("http://cdn.example.com/clip.mp4")).toBeNull();
+  });
+
   it("supports pbs.twimg.com media URLs with format param", () => {
     const match = resolveImageUrl(
       "https://pbs.twimg.com/media/AbCdEfG?format=jpg&name=large",
@@ -37,6 +58,11 @@ describe("resolveImageUrl", () => {
     expect(match?.imageUrl).toBe(
       "https://pbs.twimg.com/media/AbCdEfG?format=jpg&name=large",
     );
+    expect(match?.mediaType).toBe("image");
+    expect(
+      resolveImageUrl("https://pbs.twimg.com/media/AbCdEfG?format=png")
+        ?.mediaType,
+    ).toBe("image");
   });
 });
 

@@ -2,11 +2,11 @@
 
 - **Текущая веха:** Репозиторий готов к open-source и публикации в Chrome Web Store
 - **Последний проверенный коммит:** `a6124a0` (добавлены иконки, скриншоты и Privacy Policy; далее — open-source файлы и CI)
-- **Базовая проверка (`make check`):** green (Biome CI 32 файла, tsc + tsc.node, Vitest 16/16, Vite build)
+- **Базовая проверка (`make check`):** green (Biome CI, tsc + tsc.node, Vitest, Vite build)
 
 ## Активные задачи
 
-- [ ] Проверить расширение в живом браузере Helium (`dist/`) на реальном чате Twitch (включая 7TV)
+- [ ] Проверить расширение в живом браузере Helium (`dist/`) на реальном чате Twitch (включая 7TV, PNG и MP4)
 - [ ] При необходимости добавить резолверы для популярных непрямых хостингов (imgur, gyazo, prnt.sc)
 
 ## Следующий шаг

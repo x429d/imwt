@@ -9,6 +9,7 @@
 
 ### Added
 
+- Поддержка прямых `https://` видеоссылок `.mp4`: распознавание в `url-parser`, рендер беззвучного зацикленного `<video>`-превью в чате, лайтбокс с элементами управления воспроизведением (`controls`), очистка `video[src]` при вытеснении/закрытии и учёт настройки `allowAnimated`.
 - Иконки расширения (`16x16`, `48x48`, `128x128`) в `public/icons/` и `public/manifest.json`.
 - Материалы для публикации в Chrome Web Store: скриншоты (`1280x800`), промо-плитка (`440x280`), описание карточки и обоснование разрешений (`docs/store/`), а также политика конфиденциальности (`docs/PRIVACY.md`).
 - Документация и шаблоны для open-source: `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, GitHub Actions CI (`.github/workflows/ci.yml`), шаблоны issues и PR.

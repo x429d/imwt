@@ -46,7 +46,8 @@
   box-sizing: border-box;
 }
 
-.imtw-preview-image {
+.imtw-preview-image,
+.imtw-preview-video {
   display: block;
   width: auto;
   height: auto;
@@ -55,7 +56,8 @@
   border-radius: 5px;
 }
 
-.imtw-preview-list--full .imtw-preview-image {
+.imtw-preview-list--full .imtw-preview-image,
+.imtw-preview-list--full .imtw-preview-video {
   width: 100%;
   height: auto;
   max-width: 100%;
@@ -180,7 +182,8 @@
   cursor: zoom-out;
 }
 
-.imtw-lightbox-image {
+.imtw-lightbox-image,
+.imtw-lightbox-video {
   width: auto;
   height: auto;
   max-width: min(92vw, 1400px);
@@ -188,6 +191,10 @@
   object-fit: contain;
   border-radius: 8px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+}
+
+.imtw-lightbox-video {
+  cursor: default;
 }
 
 .imtw-lightbox-link {

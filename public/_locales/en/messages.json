@@ -21,7 +21,7 @@
     "message": "Fit chat width"
   },
   "labelAllowAnimated": {
-    "message": "Animation (GIF)"
+    "message": "Animation (GIF / MP4)"
   },
   "labelMaxWidth": {
     "message": "Max width (px)"
@@ -52,6 +52,9 @@
   },
   "openImage": {
     "message": "Open image"
+  },
+  "openVideo": {
+    "message": "Open video"
   },
   "previewImageAlt": {
     "message": "Linked image in chat"

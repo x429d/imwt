@@ -305,4 +305,79 @@ describe("renderMessagePreviews", () => {
     expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(1);
     expect(msg.querySelectorAll(".imtw-preview-card")).toHaveLength(1);
   });
+
+  it("renders muted looping video preview for mp4 links, opens video lightbox, and restores link on error", () => {
+    document.body.innerHTML = `
+      <div class="chat-line__message">
+        <a href="https://cdn.example.com/funny.mp4">https://cdn.example.com/funny.mp4</a>
+      </div>
+    `;
+
+    const msg = document.querySelector(".chat-line__message");
+    expect(msg).not.toBeNull();
+    if (!msg) return;
+
+    expect(renderMessagePreviews(msg, DEFAULT_SETTINGS)).toBe(1);
+
+    const originalAnchor = msg.querySelector("a");
+    expect(originalAnchor?.classList.contains("imtw-link-hidden")).toBe(true);
+
+    const video = msg.querySelector<HTMLVideoElement>(
+      "video.imtw-preview-video",
+    );
+    expect(video).not.toBeNull();
+    expect(video?.src).toBe("https://cdn.example.com/funny.mp4");
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+    expect(video?.autoplay).toBe(true);
+    expect(video?.playsInline).toBe(true);
+    expect(video?.style.maxHeight).toBe(`${DEFAULT_SETTINGS.maxHeightPx}px`);
+
+    const button = msg.querySelector<HTMLButtonElement>(
+      "button.imtw-preview-button",
+    );
+    expect(button?.getAttribute("aria-label")).toBe("Open video");
+    button?.click();
+
+    const lightbox = document.getElementById("imtw-lightbox");
+    const lightboxVideo = lightbox?.querySelector<HTMLVideoElement>(
+      "video.imtw-lightbox-video",
+    );
+    expect(lightboxVideo).not.toBeNull();
+    expect(lightboxVideo?.src).toBe("https://cdn.example.com/funny.mp4");
+    expect(lightboxVideo?.controls).toBe(true);
+    expect(lightboxVideo?.autoplay).toBe(true);
+    expect(lightboxVideo?.loop).toBe(true);
+
+    // Clicking inside the video element should not close the lightbox
+    lightboxVideo?.click();
+    expect(document.getElementById("imtw-lightbox")).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.getElementById("imtw-lightbox")).toBeNull();
+
+    video?.dispatchEvent(new Event("error"));
+    expect(msg.querySelector(".imtw-preview-list")).toBeNull();
+    expect(originalAnchor?.classList.contains("imtw-link-hidden")).toBe(false);
+  });
+
+  it("skips mp4 previews when allowAnimated is false", () => {
+    document.body.innerHTML = `
+      <div class="chat-line__message">
+        <a href="https://cdn.example.com/funny.mp4">https://cdn.example.com/funny.mp4</a>
+      </div>
+    `;
+
+    const msg = document.querySelector(".chat-line__message");
+    expect(msg).not.toBeNull();
+    if (!msg) return;
+
+    expect(
+      renderMessagePreviews(msg, { ...DEFAULT_SETTINGS, allowAnimated: false }),
+    ).toBe(0);
+    expect(msg.querySelector("video.imtw-preview-video")).toBeNull();
+    expect(msg.querySelector("a")?.classList.contains("imtw-link-hidden")).toBe(
+      false,
+    );
+  });
 });
