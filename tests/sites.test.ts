@@ -2,13 +2,39 @@ import { describe, expect, it } from "vitest";
 import { findChatContainer, getSiteChatConfig } from "../src/content/sites";
 
 describe("site chat configs", () => {
-  it("resolves Twitch, Kick, and w.tv configs by hostname", () => {
+  it("resolves Twitch, Kick, w.tv, and vkvideo.ru configs by hostname", () => {
     expect(getSiteChatConfig("www.twitch.tv")?.id).toBe("twitch");
     expect(getSiteChatConfig("kick.com")?.id).toBe("kick");
     expect(getSiteChatConfig("www.kick.com")?.id).toBe("kick");
     expect(getSiteChatConfig("w.tv")?.id).toBe("wtv");
     expect(getSiteChatConfig("www.w.tv")?.id).toBe("wtv");
+    expect(getSiteChatConfig("vkvideo.ru")?.id).toBe("vkvideo");
+    expect(getSiteChatConfig("www.vkvideo.ru")?.id).toBe("vkvideo");
+    expect(getSiteChatConfig("live.vkvideo.ru")).toBeNull();
     expect(getSiteChatConfig("example.com")).toBeNull();
+  });
+
+  it("finds vkvideo.ru chat container and matches ChatMessage:root rows", () => {
+    document.body.innerHTML = `
+      <div data-test-id="chatContainer">
+        <div class="ChatBoxBase-scss--module__root___kIW-p">
+          <div data-test-id="ChatMessage:root" data-role="messageContainer">
+            <span data-role="markup">
+              <a href="https://cdn.example.com/pic.png">https://cdn.example.com/pic.png</a>
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const config = getSiteChatConfig("vkvideo.ru");
+    expect(config).not.toBeNull();
+    if (!config) return;
+
+    const container = findChatContainer(config);
+    expect(container?.getAttribute("data-test-id")).toBe("chatContainer");
+    const messages = container?.querySelectorAll(config.messageSelector);
+    expect(messages).toHaveLength(1);
   });
 
   it("finds w.tv scroll container and matches chat message blocks", () => {

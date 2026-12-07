@@ -46,10 +46,20 @@ const WTV_CONFIG: SiteChatConfig = {
     '[data-testid="chat-message-container"] [data-testid^="message-"]',
 };
 
+const VK_VIDEO_CONFIG: SiteChatConfig = {
+  id: "vkvideo",
+  hostMatches: (hostname) =>
+    hostname === "vkvideo.ru" || hostname === "www.vkvideo.ru",
+  chatContainerSelectors: ['[data-test-id="chatContainer"]'],
+  messageSelector:
+    '[data-test-id="ChatMessage:root"], [data-role="messageContainer"]',
+};
+
 const SITE_CONFIGS: readonly SiteChatConfig[] = [
   TWITCH_CONFIG,
   KICK_CONFIG,
   WTV_CONFIG,
+  VK_VIDEO_CONFIG,
 ];
 
 export function getSiteChatConfig(hostname: string): SiteChatConfig | null {

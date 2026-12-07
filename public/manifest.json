@@ -10,7 +10,9 @@
     "https://kick.com/*",
     "https://www.kick.com/*",
     "https://w.tv/*",
-    "https://www.w.tv/*"
+    "https://www.w.tv/*",
+    "https://vkvideo.ru/*",
+    "https://www.vkvideo.ru/*"
   ],
   "icons": {
     "16": "icons/icon16.png",
@@ -33,7 +35,9 @@
         "https://kick.com/*",
         "https://www.kick.com/*",
         "https://w.tv/*",
-        "https://www.w.tv/*"
+        "https://www.w.tv/*",
+        "https://vkvideo.ru/*",
+        "https://www.vkvideo.ru/*"
       ],
       "js": ["content.js"],
       "css": ["content.css"],
