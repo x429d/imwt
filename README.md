@@ -4,6 +4,7 @@
   <p><strong>Manifest V3 browser extension for Chromium / Helium that renders safe inline image previews for direct <code>https://</code> links in Twitch chat (Live, VODs, and 7TV).</strong></p>
 
   <p>
+    <a href="https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl"><img src="https://img.shields.io/chrome-web-store/v/nmejfefplifkogakkpbegecbgkhkfehl?label=Chrome%20Web%20Store&color=4285f4&style=flat-square" alt="Chrome Web Store" /></a>
     <a href="https://github.com/x429d/imwt/releases"><img src="https://img.shields.io/github/v/release/x429d/imwt?color=9146ff&style=flat-square" alt="Release" /></a>
     <a href="https://github.com/x429d/imwt/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/x429d/imwt/ci.yml?branch=main&style=flat-square" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/x429d/imwt?style=flat-square" alt="License: MIT" /></a>
@@ -33,6 +34,10 @@
 | ![Lightbox](docs/store/screenshot-2-lightbox.jpg) | ![Settings](docs/store/screenshot-3-settings.jpg) |
 
 ## Installation
+
+### From Chrome Web Store (Recommended)
+
+Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl) in Chrome, Helium, or any Chromium-based browser.
 
 ### From GitHub Releases
 
