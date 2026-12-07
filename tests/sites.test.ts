@@ -2,11 +2,45 @@ import { describe, expect, it } from "vitest";
 import { findChatContainer, getSiteChatConfig } from "../src/content/sites";
 
 describe("site chat configs", () => {
-  it("resolves Twitch and Kick configs by hostname", () => {
+  it("resolves Twitch, Kick, and w.tv configs by hostname", () => {
     expect(getSiteChatConfig("www.twitch.tv")?.id).toBe("twitch");
     expect(getSiteChatConfig("kick.com")?.id).toBe("kick");
     expect(getSiteChatConfig("www.kick.com")?.id).toBe("kick");
+    expect(getSiteChatConfig("w.tv")?.id).toBe("wtv");
+    expect(getSiteChatConfig("www.w.tv")?.id).toBe("wtv");
     expect(getSiteChatConfig("example.com")).toBeNull();
+  });
+
+  it("finds w.tv scroll container and matches chat message blocks", () => {
+    document.body.innerHTML = `
+      <div data-testid="stream-desktop-chat-target">
+        <div class="u-virtualization-list" data-testid="virtualization-list" data-chat-scroll-container="">
+          <div class="u-virtualization-list__wrapper" data-testid="virtualization-list-wrapper">
+            <div class="u-virtualization-item" data-testid="virtualization-item">
+              <div data-testid="chat-message-container">
+                <time data-testid="chat-message-time">01:32</time>
+                <div class="flex min-w-0 flex-1 flex-col gap-1">
+                  <div data-testid="message-0">
+                    <a href="/dolgonosik_">dolgonosik_:</a>
+                    <a href="https://i.ibb.co/demo.png">https://i.ibb.co/demo.png</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const config = getSiteChatConfig("w.tv");
+    expect(config).not.toBeNull();
+    if (!config) return;
+
+    const container = findChatContainer(config);
+    expect(container?.getAttribute("data-testid")).toBe("virtualization-list");
+    const messages = container?.querySelectorAll(config.messageSelector);
+    expect(messages).toHaveLength(1);
+    expect(messages?.[0]?.getAttribute("data-testid")).toBe("message-0");
   });
 
   it("finds Kick chatroom container and matches Kick message rows", () => {

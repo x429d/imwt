@@ -3,7 +3,7 @@
     "message": "Twitch Chat Image Preview — imtw"
   },
   "extDescription": {
-    "message": "Renders safe inline image previews for direct links in Twitch (Live, VOD, 7TV) and Kick chats."
+    "message": "Renders safe inline image previews for direct links in Twitch (Live, VOD, 7TV), Kick, and w.tv chats."
   },
   "popupTitle": {
     "message": "imtw — Settings"

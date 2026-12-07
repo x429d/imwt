@@ -9,6 +9,7 @@
 
 ### Added
 
+- Поддержка чата на `w.tv` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата на `kick.com` (живые трансляции, popout-чат и VOD) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Надёжное переподключение наблюдателя при удалении любого родительского wrapper-контейнера чата (`observeAncestorRemovals`).
 

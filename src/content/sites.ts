@@ -35,7 +35,22 @@ const KICK_CONFIG: SiteChatConfig = {
     '#chatroom-messages [data-index] > div, [data-testid="chatroom-messages"] [data-index] > div',
 };
 
-const SITE_CONFIGS: readonly SiteChatConfig[] = [TWITCH_CONFIG, KICK_CONFIG];
+const WTV_CONFIG: SiteChatConfig = {
+  id: "wtv",
+  hostMatches: (hostname) => hostname === "w.tv" || hostname.endsWith(".w.tv"),
+  chatContainerSelectors: [
+    "[data-chat-scroll-container]",
+    '[data-testid="virtualization-list"]',
+  ],
+  messageSelector:
+    '[data-testid="chat-message-container"] [data-testid^="message-"]',
+};
+
+const SITE_CONFIGS: readonly SiteChatConfig[] = [
+  TWITCH_CONFIG,
+  KICK_CONFIG,
+  WTV_CONFIG,
+];
 
 export function getSiteChatConfig(hostname: string): SiteChatConfig | null {
   const normalized = hostname.toLowerCase();
