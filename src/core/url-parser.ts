@@ -20,6 +20,11 @@ const DIRECT_IMAGE_EXTENSIONS = new Set([
 const DIRECT_VIDEO_EXTENSIONS = new Set([".mp4"]);
 
 const TWITTER_FORMATS = new Set(["png", "jpg", "jpeg", "webp"]);
+const YOUTUBE_REDIRECT_HOSTS = new Set([
+  "www.youtube.com",
+  "youtube.com",
+  "m.youtube.com",
+]);
 
 const URL_REGEX = /https:\/\/[^\s<>"{}|\\^`[\]]+/gi;
 const HTTPS_PREFIX_REGEX = /^https:\/\//i;
@@ -39,10 +44,10 @@ function getPathExtension(pathname: string): string {
   return lastSegment.slice(dotIndex).toLowerCase();
 }
 
-export function resolveImageUrl(
-  rawUrl: string,
-  allowAnimated = true,
-): ImageMatch | null {
+function parseSafeHttpsUrl(rawUrl: string): {
+  cleaned: string;
+  parsed: URL;
+} | null {
   const cleaned = trimTrailingPunctuation(rawUrl.trim());
   if (!cleaned || !HTTPS_PREFIX_REGEX.test(cleaned)) {
     return null;
@@ -59,6 +64,14 @@ export function resolveImageUrl(
     return null;
   }
 
+  return { cleaned, parsed };
+}
+
+function resolveDirectMediaUrl(
+  parsed: URL,
+  cleaned: string,
+  allowAnimated: boolean,
+): ImageMatch | null {
   const ext = getPathExtension(parsed.pathname);
   const isImage = DIRECT_IMAGE_EXTENSIONS.has(ext);
   const isVideo = DIRECT_VIDEO_EXTENSIONS.has(ext);
@@ -91,6 +104,33 @@ export function resolveImageUrl(
   }
 
   return null;
+}
+
+export function resolveImageUrl(
+  rawUrl: string,
+  allowAnimated = true,
+): ImageMatch | null {
+  const direct = parseSafeHttpsUrl(rawUrl);
+  if (!direct) {
+    return null;
+  }
+
+  if (
+    YOUTUBE_REDIRECT_HOSTS.has(direct.parsed.hostname) &&
+    direct.parsed.pathname === "/redirect"
+  ) {
+    const targetRaw = direct.parsed.searchParams.get("q");
+    if (!targetRaw) {
+      return null;
+    }
+    const target = parseSafeHttpsUrl(targetRaw);
+    if (!target) {
+      return null;
+    }
+    return resolveDirectMediaUrl(target.parsed, target.cleaned, allowAnimated);
+  }
+
+  return resolveDirectMediaUrl(direct.parsed, direct.cleaned, allowAnimated);
 }
 
 export function extractImageMatches(

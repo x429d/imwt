@@ -1,4 +1,7 @@
 .imtw-link-hidden,
+yt-live-chat-text-message-renderer .imtw-link-hidden,
+yt-live-chat-paid-message-renderer .imtw-link-hidden,
+yt-live-chat-membership-item-renderer .imtw-link-hidden,
 .chat-line__message .imtw-link-hidden,
 [data-a-target="chat-line-message"] .imtw-link-hidden,
 .seventv-message .imtw-link-hidden,
@@ -32,6 +35,22 @@
 .vod-message:has(> .imtw-preview-list--full),
 [class*="vod-message"]:has(> .imtw-preview-list--full) {
   flex-wrap: wrap;
+}
+
+yt-live-chat-text-message-renderer:has(> .imtw-preview-list),
+yt-live-chat-membership-item-renderer:has(> .imtw-preview-list) {
+  flex-wrap: wrap;
+}
+
+yt-live-chat-text-message-renderer:has(> .imtw-preview-list) > #content,
+yt-live-chat-membership-item-renderer:has(> .imtw-preview-list) > #content {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+yt-live-chat-text-message-renderer > .imtw-preview-list,
+yt-live-chat-membership-item-renderer > .imtw-preview-list {
+  flex: 1 0 100%;
 }
 
 .imtw-preview-button {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findChatContainer, getSiteChatConfig } from "../src/content/sites";
 
 describe("site chat configs", () => {
-  it("resolves Twitch, Kick, w.tv, vkvideo.ru, and live.vkvideo.ru configs by hostname", () => {
+  it("resolves Twitch, Kick, w.tv, vkvideo.ru, live.vkvideo.ru, and YouTube configs by hostname", () => {
     expect(getSiteChatConfig("www.twitch.tv")?.id).toBe("twitch");
     expect(getSiteChatConfig("kick.com")?.id).toBe("kick");
     expect(getSiteChatConfig("www.kick.com")?.id).toBe("kick");
@@ -11,7 +11,48 @@ describe("site chat configs", () => {
     expect(getSiteChatConfig("vkvideo.ru")?.id).toBe("vkvideo");
     expect(getSiteChatConfig("www.vkvideo.ru")?.id).toBe("vkvideo");
     expect(getSiteChatConfig("live.vkvideo.ru")?.id).toBe("live-vkvideo");
+    expect(getSiteChatConfig("www.youtube.com")?.id).toBe("youtube");
+    expect(getSiteChatConfig("youtube.com")?.id).toBe("youtube");
     expect(getSiteChatConfig("example.com")).toBeNull();
+  });
+
+  it("finds YouTube live chat #items container and excludes pinned banner links", () => {
+    document.body.innerHTML = `
+      <yt-live-chat-app>
+        <yt-live-chat-banner-manager>
+          <a href="https://cdn.example.com/banner.png">banner</a>
+        </yt-live-chat-banner-manager>
+        <yt-live-chat-item-list-renderer id="live-chat-item-list-panel">
+          <div id="item-scroller">
+            <div id="item-offset">
+              <div id="items">
+                <yt-live-chat-text-message-renderer id="msg-1">
+                  <div id="content">
+                    <span id="message">
+                      <a href="https://www.youtube.com/redirect?event=live_chat&q=https%3A%2F%2Fcdn.example.com%2Fchat.png">chat</a>
+                    </span>
+                  </div>
+                </yt-live-chat-text-message-renderer>
+                <yt-live-chat-paid-message-renderer id="msg-2">
+                  <div id="message">https://cdn.example.com/paid.png</div>
+                </yt-live-chat-paid-message-renderer>
+              </div>
+            </div>
+          </div>
+        </yt-live-chat-item-list-renderer>
+      </yt-live-chat-app>
+    `;
+
+    const config = getSiteChatConfig("www.youtube.com");
+    expect(config).not.toBeNull();
+    if (!config) return;
+
+    const container = findChatContainer(config);
+    expect(container?.id).toBe("items");
+    const messages = container?.querySelectorAll(config.messageSelector);
+    expect(messages).toHaveLength(2);
+    expect(messages?.[0]?.id).toBe("msg-1");
+    expect(messages?.[1]?.id).toBe("msg-2");
   });
 
   it("finds live.vkvideo.ru chat container and ignores pinned non-message links", () => {

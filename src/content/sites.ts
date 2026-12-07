@@ -63,12 +63,25 @@ const LIVE_VK_VIDEO_CONFIG: SiteChatConfig = {
     '[data-test-id="ChatMessage:root"], [data-role="messageContainer"]',
 };
 
+const YOUTUBE_CONFIG: SiteChatConfig = {
+  id: "youtube",
+  hostMatches: (hostname) =>
+    hostname === "youtube.com" || hostname.endsWith(".youtube.com"),
+  chatContainerSelectors: [
+    "yt-live-chat-item-list-renderer #items",
+    "#chat #items",
+  ],
+  messageSelector:
+    "yt-live-chat-text-message-renderer, yt-live-chat-paid-message-renderer, yt-live-chat-membership-item-renderer",
+};
+
 const SITE_CONFIGS: readonly SiteChatConfig[] = [
   TWITCH_CONFIG,
   KICK_CONFIG,
   WTV_CONFIG,
   VK_VIDEO_CONFIG,
   LIVE_VK_VIDEO_CONFIG,
+  YOUTUBE_CONFIG,
 ];
 
 export function getSiteChatConfig(hostname: string): SiteChatConfig | null {

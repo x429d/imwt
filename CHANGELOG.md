@@ -9,6 +9,7 @@
 
 ### Added
 
+- Поддержка живого чата и повторов чата YouTube Live (`youtube.com/live_chat*` и `live_chat_replay*` в `#chatframe` и popout-окнах) с анвраппингом `youtube.com/redirect?...&q=...`, обновлениями `manifest.json` (`all_frames: true`), `src/content/sites.ts`, `content.css` и браузерным E2E-тестом в Helium.
 - Поддержка чата на `live.vkvideo.ru` (стримы и записи) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата трансляций на `vkvideo.ru` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата на `w.tv` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.

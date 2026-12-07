@@ -74,6 +74,30 @@ describe("resolveImageUrl", () => {
         ?.mediaType,
     ).toBe("image");
   });
+
+  it("unwraps https target media URLs from youtube.com/redirect links", () => {
+    const redirectedPng =
+      "https://www.youtube.com/redirect?event=live_chat&redir_token=abc&q=https%3A%2F%2Fi.imgur.com%2Fdemo.png";
+    expect(resolveImageUrl(redirectedPng)).toEqual({
+      originalUrl: "https://i.imgur.com/demo.png",
+      imageUrl: "https://i.imgur.com/demo.png",
+      isAnimated: false,
+      mediaType: "image",
+    });
+
+    const redirectedGif =
+      "https://youtube.com/redirect?event=live_chat&q=https%3A%2F%2Fcdn.example.com%2Fdance.gif";
+    expect(resolveImageUrl(redirectedGif, false)).toBeNull();
+    expect(resolveImageUrl(redirectedGif, true)?.isAnimated).toBe(true);
+
+    const insecureTarget =
+      "https://www.youtube.com/redirect?event=live_chat&q=http%3A%2F%2Fexample.com%2Fpic.png";
+    expect(resolveImageUrl(insecureTarget)).toBeNull();
+
+    const nestedRedirect =
+      "https://www.youtube.com/redirect?event=live_chat&q=https%3A%2F%2Fwww.youtube.com%2Fredirect%3Fq%3Dhttps%253A%252F%252Fi.imgur.com%252Fdemo.png";
+    expect(resolveImageUrl(nestedRedirect)).toBeNull();
+  });
 });
 
 describe("extractImageMatches", () => {

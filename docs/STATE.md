@@ -1,7 +1,7 @@
 # imtw — Состояние сессии
 
-- **Текущая веха:** Расширение поддержки платформ (`kick.com`, `w.tv`, `vkvideo.ru`, `live.vkvideo.ru`) с браузерными E2E-тестами в Helium
-- **Последний проверенный коммит:** `d76fcea` (поддержка `vkvideo.ru` с браузерным E2E-тестом)
+- **Текущая веха:** Расширение поддержки платформ (`kick.com`, `w.tv`, `vkvideo.ru`, `live.vkvideo.ru`, `youtube.com` live chat) с браузерными E2E-тестами в Helium
+- **Последний проверенный коммит:** `fa9e818` (следующий коммит — поддержка чата YouTube Live)
 - **Базовая проверка (`make check` + `make e2e`):** green
 
 ## Активные задачи
@@ -10,6 +10,7 @@
 - [x] Добавить поддержку `w.tv` с unit- и E2E-тестами в Helium
 - [x] Добавить поддержку `vkvideo.ru` с unit- и E2E-тестами в Helium
 - [x] Добавить поддержку `live.vkvideo.ru` с unit- и E2E-тестами в Helium
+- [x] Добавить поддержку чата YouTube Live (`youtube.com/live_chat*`) с unit- и E2E-тестами в Helium
 
 ## Следующий шаг
 
