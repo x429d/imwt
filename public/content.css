@@ -3,7 +3,9 @@
 [data-a-target="chat-line-message"] .imtw-link-hidden,
 .seventv-message .imtw-link-hidden,
 .vod-message .imtw-link-hidden,
-.video-chat__message .imtw-link-hidden {
+.video-chat__message .imtw-link-hidden,
+[data-testid="chatroom-messages"] .imtw-link-hidden,
+#chatroom-messages .imtw-link-hidden {
   display: none;
 }
 

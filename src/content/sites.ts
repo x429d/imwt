@@ -1,0 +1,61 @@
+export interface SiteChatConfig {
+  id: string;
+  hostMatches: (hostname: string) => boolean;
+  chatContainerSelectors: readonly string[];
+  messageSelector: string;
+}
+
+const TWITCH_CONFIG: SiteChatConfig = {
+  id: "twitch",
+  hostMatches: (hostname) =>
+    hostname === "twitch.tv" || hostname.endsWith(".twitch.tv"),
+  chatContainerSelectors: [
+    ".chat-scrollable-area__message-container",
+    ".seventv-chat-list",
+    ".video-chat__message-list-wrapper",
+    '[data-test-selector="video-chat-message-list-wrapper"]',
+    '[class*="video-chat__message-list"]',
+    '[role="log"].chat-list--default',
+    '[data-a-target="chat-scroller"]',
+    ".video-chat",
+  ],
+  messageSelector:
+    '.chat-line__message, [data-a-target="chat-line-message"], .seventv-message, .vod-message, [data-test-selector="message-layout"], .video-chat__message, .video-chat__message-list-wrapper li, [class*="vod-message"]',
+};
+
+const KICK_CONFIG: SiteChatConfig = {
+  id: "kick",
+  hostMatches: (hostname) =>
+    hostname === "kick.com" || hostname.endsWith(".kick.com"),
+  chatContainerSelectors: [
+    "#chatroom-messages",
+    '[data-testid="chatroom-messages"]',
+  ],
+  messageSelector:
+    '#chatroom-messages [data-index] > div, [data-testid="chatroom-messages"] [data-index] > div',
+};
+
+const SITE_CONFIGS: readonly SiteChatConfig[] = [TWITCH_CONFIG, KICK_CONFIG];
+
+export function getSiteChatConfig(hostname: string): SiteChatConfig | null {
+  const normalized = hostname.toLowerCase();
+  for (const config of SITE_CONFIGS) {
+    if (config.hostMatches(normalized)) {
+      return config;
+    }
+  }
+  return null;
+}
+
+export function findChatContainer(
+  config: SiteChatConfig,
+  root: ParentNode = document,
+): Element | null {
+  for (const selector of config.chatContainerSelectors) {
+    const el = root.querySelector(selector);
+    if (el) {
+      return el;
+    }
+  }
+  return null;
+}

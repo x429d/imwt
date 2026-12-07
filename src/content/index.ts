@@ -1,32 +1,15 @@
 import { DEFAULT_SETTINGS, type ExtensionSettings } from "../core/settings";
 import { loadSettings, onSettingsChange } from "../shared/storage";
 import { clearAllPreviews, renderMessagePreviews } from "./renderer";
+import {
+  findChatContainer,
+  getSiteChatConfig,
+  type SiteChatConfig,
+} from "./sites";
 
-const MESSAGE_SELECTOR =
-  '.chat-line__message, [data-a-target="chat-line-message"], .seventv-message, .vod-message, [data-test-selector="message-layout"], .video-chat__message, .video-chat__message-list-wrapper li, [class*="vod-message"]';
-
-const CHAT_CONTAINER_SELECTORS = [
-  ".chat-scrollable-area__message-container",
-  ".seventv-chat-list",
-  ".video-chat__message-list-wrapper",
-  '[data-test-selector="video-chat-message-list-wrapper"]',
-  '[class*="video-chat__message-list"]',
-  '[role="log"].chat-list--default',
-  '[data-a-target="chat-scroller"]',
-  ".video-chat",
-] as const;
 const MAX_PENDING_NODES = 120;
 
-function findChatContainer(): Element | null {
-  for (const selector of CHAT_CONTAINER_SELECTORS) {
-    const el = document.querySelector(selector);
-    if (el) {
-      return el;
-    }
-  }
-  return null;
-}
-
+let activeSite: SiteChatConfig | null = null;
 let currentSettings: ExtensionSettings = { ...DEFAULT_SETTINGS };
 let observedContainer: Element | null = null;
 let chatObserver: MutationObserver | null = null;
@@ -36,22 +19,22 @@ let containerLifecycleObserver: MutationObserver | null = null;
 const pendingNodes = new Set<Element>();
 let flushScheduled = false;
 
-function processElementTree(el: Element): void {
+function processElementTree(el: Element, messageSelector: string): void {
   if (!el.isConnected) {
     return;
   }
-  if (el.matches(MESSAGE_SELECTOR)) {
+  if (el.matches(messageSelector)) {
     renderMessagePreviews(el, currentSettings);
     return;
   }
-  const nestedMessages = el.querySelectorAll(MESSAGE_SELECTOR);
+  const nestedMessages = el.querySelectorAll(messageSelector);
   if (nestedMessages.length > 0) {
     for (const msg of nestedMessages) {
       renderMessagePreviews(msg, currentSettings);
     }
     return;
   }
-  const parentMessage = el.closest(MESSAGE_SELECTOR);
+  const parentMessage = el.closest(messageSelector);
   if (parentMessage) {
     renderMessagePreviews(parentMessage, currentSettings);
   }
@@ -59,12 +42,12 @@ function processElementTree(el: Element): void {
 
 function flushPendingNodes(): void {
   flushScheduled = false;
-  if (!currentSettings.enabled || pendingNodes.size === 0) {
+  if (!activeSite || !currentSettings.enabled || pendingNodes.size === 0) {
     pendingNodes.clear();
     return;
   }
   for (const el of pendingNodes) {
-    processElementTree(el);
+    processElementTree(el, activeSite.messageSelector);
   }
   pendingNodes.clear();
 }
@@ -87,10 +70,10 @@ function queueNode(node: Node): void {
 }
 
 function scanAllExisting(root: ParentNode = document): void {
-  if (!currentSettings.enabled) {
+  if (!activeSite || !currentSettings.enabled) {
     return;
   }
-  const messages = root.querySelectorAll(MESSAGE_SELECTOR);
+  const messages = root.querySelectorAll(activeSite.messageSelector);
   for (const msg of messages) {
     renderMessagePreviews(msg, currentSettings);
   }
@@ -103,6 +86,29 @@ function detachChatObservers(): void {
   containerLifecycleObserver = null;
   observedContainer = null;
   pendingNodes.clear();
+}
+
+function observeAncestorRemovals(container: Element): void {
+  containerLifecycleObserver = new MutationObserver(() => {
+    if (observedContainer && !observedContainer.isConnected) {
+      detachChatObservers();
+      ensureChatObserver();
+    }
+  });
+
+  // Watch direct childList changes on each ancestor up to body so container
+  // removal at any wrapper depth triggers re-attachment without subtree cost.
+  let ancestor = container.parentElement;
+  while (ancestor) {
+    containerLifecycleObserver.observe(ancestor, {
+      childList: true,
+      subtree: false,
+    });
+    if (ancestor === document.body) {
+      break;
+    }
+    ancestor = ancestor.parentElement;
+  }
 }
 
 function attachToChatContainer(container: Element): void {
@@ -140,25 +146,17 @@ function attachToChatContainer(container: Element): void {
     subtree: true,
   });
 
-  const parent = container.parentElement;
-  if (parent) {
-    containerLifecycleObserver = new MutationObserver(() => {
-      if (observedContainer && !observedContainer.isConnected) {
-        detachChatObservers();
-        ensureChatObserver();
-      }
-    });
-    containerLifecycleObserver.observe(parent, {
-      childList: true,
-      subtree: false,
-    });
-  }
+  observeAncestorRemovals(container);
 }
 
 let mountCheckScheduled = false;
 
 function ensureChatObserver(): void {
-  const container = findChatContainer();
+  if (!activeSite) {
+    return;
+  }
+  const site = activeSite;
+  const container = findChatContainer(site);
   if (container) {
     attachToChatContainer(container);
     return;
@@ -175,7 +173,7 @@ function ensureChatObserver(): void {
     mountCheckScheduled = true;
     requestAnimationFrame(() => {
       mountCheckScheduled = false;
-      const found = findChatContainer();
+      const found = findChatContainer(site);
       if (found) {
         attachToChatContainer(found);
       }
@@ -191,6 +189,10 @@ function ensureChatObserver(): void {
 let routeReattachTimer: ReturnType<typeof setTimeout> | null = null;
 
 function handleRouteChange(): void {
+  if (!activeSite) {
+    return;
+  }
+  const site = activeSite;
   if (observedContainer && !observedContainer.isConnected) {
     detachChatObservers();
     ensureChatObserver();
@@ -202,7 +204,7 @@ function handleRouteChange(): void {
   const previousContainer = observedContainer;
   routeReattachTimer = setTimeout(() => {
     routeReattachTimer = null;
-    const latestContainer = findChatContainer();
+    const latestContainer = findChatContainer(site);
     if (
       (observedContainer && !observedContainer.isConnected) ||
       (latestContainer && latestContainer !== previousContainer)
@@ -214,6 +216,11 @@ function handleRouteChange(): void {
 }
 
 async function bootstrap(): Promise<void> {
+  activeSite = getSiteChatConfig(window.location.hostname);
+  if (!activeSite) {
+    return;
+  }
+
   currentSettings = await loadSettings();
   ensureChatObserver();
 

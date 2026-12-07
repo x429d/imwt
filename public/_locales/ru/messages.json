@@ -3,7 +3,7 @@
     "message": "Twitch Chat Image Preview — imtw"
   },
   "extDescription": {
-    "message": "Отображает безопасные превью картинок по прямым ссылкам прямо в чате Twitch (Live, VOD и 7TV)."
+    "message": "Отображает безопасные превью картинок по прямым ссылкам в чатах Twitch (Live, VOD и 7TV) и Kick."
   },
   "popupTitle": {
     "message": "imtw — Настройки"

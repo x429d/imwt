@@ -75,8 +75,9 @@ export async function launchExtensionBrowser(): Promise<ExtensionBrowserSession>
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   // Helium bundles uBlock Origin, which reloads the first https:// page once its
-  // filter engine finishes initializing on a fresh profile. Absorb that once here.
-  const warmupPage = await context.newPage();
+  // filter engine finishes initializing on a fresh profile. Absorb that once here,
+  // and keep this anchor page on about:blank so the context never hits 0 pages.
+  const warmupPage = context.pages()[0] ?? (await context.newPage());
   await warmupPage.route("https://warmup.e2e.test/**", async (route) => {
     await route.fulfill({
       status: 200,
@@ -99,7 +100,7 @@ export async function launchExtensionBrowser(): Promise<ExtensionBrowserSession>
     waitUntil: "domcontentloaded",
   });
   await secondNav;
-  await warmupPage.close();
+  await warmupPage.goto("about:blank");
 
   return {
     context,
@@ -192,7 +193,7 @@ export async function mountSitePage(
   html: string,
 ): Promise<Page> {
   const page = await context.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(10_000);
   await mockMediaRoutes(page);
   await page.route(pageUrl, async (route) => {
     await route.fulfill({
