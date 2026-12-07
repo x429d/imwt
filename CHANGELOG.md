@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - Поддержка живого чата и повторов чата YouTube Live (`youtube.com/live_chat*` и `live_chat_replay*` в `#chatframe` и popout-окнах) с анвраппингом `youtube.com/redirect?...&q=...`, обновлениями `manifest.json` (`all_frames: true`), `src/content/sites.ts`, `content.css` и браузерным E2E-тестом в Helium.
@@ -15,6 +17,12 @@
 - Поддержка чата на `w.tv` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата на `kick.com` (живые трансляции, popout-чат и VOD) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Надёжное переподключение наблюдателя при удалении любого родительского wrapper-контейнера чата (`observeAncestorRemovals`).
+- Новый скриншот мультиплатформенной поддержки (`docs/store/screenshot-4-platforms.jpg`) и обновлённые скриншоты Chrome Web Store на базе реальных интерфейсов расширения.
+
+### Changed
+
+- Расширение переименовано в `imtw — Stream Chat Image Preview` (`public/_locales/`, `README.md`, `docs/PRIVACY.md`, `docs/store/LISTING.md`, `docs/store/promo-tile-440x280.jpg`) и обновлена версия до `0.3.0`.
+- Убраны устаревшие упоминания сторонних чат-плагинов из локализаций, документации, шаблона issue и материалов Chrome Web Store.
 
 ## [0.2.0] - 2026-12-07
 

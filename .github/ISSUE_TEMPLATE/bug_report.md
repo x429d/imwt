@@ -13,7 +13,7 @@ A clear description of what happened vs. what you expected.
 ## Environment
 
 - Browser (e.g., Helium, Chrome + version):
-- Twitch chat type (Live, VOD `/videos/*`, 7TV):
+- Platform & chat type (Twitch Live/VOD, Kick, YouTube Live, VK Video, VK Video Live, w.tv):
 - Extension version:
 
 ## Steps to Reproduce

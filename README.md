@@ -1,7 +1,7 @@
 <div align="center">
   <img src="public/icons/icon128.png" alt="imtw icon" width="88" height="88" />
-  <h1>imtw — Twitch Chat Image Preview</h1>
-  <p><strong>Manifest V3 browser extension for Chromium / Helium that renders safe inline image previews for direct <code>https://</code> links in Twitch chat (Live, VODs, and 7TV).</strong></p>
+  <h1>imtw — Stream Chat Image Preview</h1>
+  <p><strong>Manifest V3 browser extension for Chromium / Helium that renders safe inline image and MP4 previews for direct <code>https://</code> links in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats.</strong></p>
 
   <p>
     <a href="https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl"><img src="https://img.shields.io/chrome-web-store/v/nmejfefplifkogakkpbegecbgkhkfehl?label=Chrome%20Web%20Store&color=4285f4&style=flat-square" alt="Chrome Web Store" /></a>
@@ -19,11 +19,12 @@
 
 ## Features
 
-- **Inline previews** for direct `https://` image (`.png`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.gif`, `.avif`), video (`.mp4`) URLs, and `pbs.twimg.com/media/*?format=...`.
+- **Multi-platform chat support:** Twitch (Live & VOD), Kick (Live, Popout & VOD), YouTube Live (`live_chat` & `live_chat_replay`, including `youtube.com/redirect` unwrapping), VK Video (`vkvideo.ru`), VK Video Live (`live.vkvideo.ru`), and `w.tv`.
+- **Inline image & video previews** for direct `https://` image (`.png`, `.jpg`, `.jpeg`, `.jfif`, `.webp`, `.gif`, `.avif`), video (`.mp4`) URLs, and `pbs.twimg.com/media/*?format=...`.
 - **Fit to chat width** by default (`fitChatWidth: true`), or configurable `maxWidthPx` / `maxHeightPx` (`80–800px`).
-- **Hide raw links** (`hideLinks: true` by default) with hover action buttons to reveal or copy the original URL, plus automatic link restoration if an image fails to load.
-- **Lightbox viewer** on click with an "Open original" link (close via backdrop click or `Escape`).
-- **Live & VOD support** including 7TV chat containers and SPA navigation.
+- **Hide raw links** (`hideLinks: true` by default) with hover action buttons to reveal or copy the original URL, plus automatic link restoration if media fails to load.
+- **Lightbox viewer** on click (with playback controls for `.mp4` and an "Open original" link; close via backdrop click or `Escape`).
+- **Live SPA & layout resilience:** handles SPA navigation, two-pass chat hydration, and container re-attachment automatically.
 - **Memory & performance safeguards:** max 4 previews per message, FIFO cap of 40 active previews in chat, `requestAnimationFrame` mutation batching, and skipping hidden tabs.
 - **Privacy-first:** `https:` only, `referrerPolicy="no-referrer"`, no `innerHTML`, no backend proxy, and zero telemetry ([Privacy Policy](docs/PRIVACY.md)).
 
@@ -32,6 +33,8 @@
 |                  Lightbox Viewer                  |                  Popup Settings                   |
 | :-----------------------------------------------: | :-----------------------------------------------: |
 | ![Lightbox](docs/store/screenshot-2-lightbox.jpg) | ![Settings](docs/store/screenshot-3-settings.jpg) |
+
+![Supported platforms](docs/store/screenshot-4-platforms.jpg)
 
 ## Installation
 
@@ -59,8 +62,9 @@ All quality gates run through `Makefile`:
 ```bash
 make fmt        # Format with Biome
 make lint       # Lint with Biome
-make typecheck  # TypeScript check (app + node configs)
+make typecheck  # TypeScript check (app + node + e2e configs)
 make test       # Run Vitest + jsdom suite
+make e2e        # Build dist/ and run Helium browser E2E suite
 make build      # Two-pass Vite build (popup + IIFE content script)
 make check      # Full CI gate (biome ci + typecheck + test + build)
 make package    # Build dist/ and create imtw-v<version>.zip (for Chrome Web Store)
@@ -70,10 +74,10 @@ make crx        # Build dist/ and create imtw-v<version>.crx (for direct install
 ## Architecture
 
 - `src/core/` — pure TypeScript domain logic (URL parser, settings validation); no DOM or browser APIs.
-- `src/shared/` — `chrome.storage.sync` wrapper with safe fallback to defaults.
-- `src/content/` — Twitch chat observer, DOM preview renderer, and lightbox.
+- `src/shared/` — `chrome.storage.sync` wrapper and `chrome.i18n` helper with safe defaults.
+- `src/content/` — multi-platform site config, chat observer, DOM preview renderer, and lightbox.
 - `src/popup/` — extension popup settings UI.
-- `public/` — MV3 `manifest.json`, `content.css`, and extension icons.
+- `public/` — MV3 `manifest.json`, `content.css`, `_locales/`, and extension icons.
 
 See [docs/SPEC.md](docs/SPEC.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full details.
 

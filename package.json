@@ -1,6 +1,6 @@
 {
   "name": "imtw",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "repository": {
@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/x429d/imwt/issues"
   },
-  "description": "Chromium/Helium MV3 extension to render linked images inline in Twitch chat",
+  "description": "Chromium/Helium MV3 extension to render linked images and MP4 videos inline in Twitch, Kick, YouTube Live, VK Video, and w.tv chats",
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",

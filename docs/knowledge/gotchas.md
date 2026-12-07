@@ -10,7 +10,7 @@
 - На записях стримов (VOD `/videos/*`) Twitch использует отдельный контейнер `.video-chat__message-list-wrapper` / `.video-chat` и сообщения `.vod-message` / `.video-chat__message` / `li` (без `[role="log"]`), причём на странице может быть посторонний `[role="log"]` — поэтому `findChatContainer()` проверяет селекторы строго по приоритету и не использует голый `[role="log"]`.
 - Сообщения VOD часто гидратируются в два прохода (сначала строка/автор, затем текст), поэтому `data-imtw-processed="1"` ставится только при наличии найденных картинок, а мутации дочерних узлов проверяют `el.closest(MESSAGE_SELECTOR)`.
 - При SPA-переходах (`history.pushState` между стримом и VOD) `popstate` не срабатывает, а родитель чата может отмонтироваться целиком — нужно слушать `window.navigation` (`currententrychange`).
-- Кнопка-превью сбрасывает стили через `all: unset`, так как глобальные стили Twitch и 7TV агрессивно стилизуют `<button>`.
+- Кнопка-превью сбрасывает стили через `all: unset`, так как глобальные стили чатов агрессивно стилизуют `<button>`.
 - **`run_at: "document_start"` + `whenBodyReady`:** На стриминг-страницах (`live.vkvideo.ru`, `vkvideo.ru`) чат рендерится ещё при `document.readyState === "loading"` / `"interactive"` задолго до `document_idle`; инъекция на `document_start` с ожиданием `document.body` позволяет подключаться сразу.
 
 ## Платформы Kick, w.tv и VK Video

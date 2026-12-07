@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Twitch Chat Image Preview — imtw"
+    "message": "imtw — Превью картинок в чатах стримов"
   },
   "extDescription": {
-    "message": "Отображает безопасные превью картинок по прямым ссылкам в чатах Twitch (Live, VOD и 7TV), Kick, w.tv, VK Видео, VK Видео Live и YouTube Live."
+    "message": "Безопасные превью картинок и MP4 по прямым ссылкам в чатах Twitch, Kick, YouTube Live, VK Видео, VK Видео Live и w.tv."
   },
   "popupTitle": {
     "message": "imtw — Настройки"
