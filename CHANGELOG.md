@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Сборка и упаковка MV3-версии для Firefox (`scripts/build-firefox.ts`, `make build-firefox`, `make package-firefox` → `dist-firefox/` и `imtw-firefox-v0.3.0.zip`) с `browser_specific_settings.gecko` и юнит-тестами (`tests/node/firefox-manifest.test.ts`).
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

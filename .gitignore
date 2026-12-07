@@ -1,9 +1,11 @@
 node_modules/
 dist/
+dist-firefox/
 coverage/
 *.tsbuildinfo
 .DS_Store
 *.log
 *.zip
 *.crx
+*.xpi
 *.pem

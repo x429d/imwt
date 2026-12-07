@@ -1,4 +1,4 @@
-.PHONY: fmt lint typecheck test e2e build package crx check
+.PHONY: fmt lint typecheck test e2e e2e-firefox build build-firefox package package-firefox crx check
 
 fmt:
 	pnpm exec biome format --write .
@@ -15,14 +15,26 @@ test:
 e2e: build
 	pnpm exec vitest run --config vitest.e2e.config.ts
 
+e2e-firefox: build-firefox
+	pnpm exec vitest run --config vitest.e2e.config.ts tests/e2e/firefox.e2e.ts
+
 build:
 	pnpm run build
+
+build-firefox:
+	pnpm run build:firefox
 
 package: check
 	@VERSION=$$(node -p "require('./package.json').version") && \
 	rm -f "imtw-v$$VERSION.zip" && \
 	(cd dist && zip -r -X "../imtw-v$$VERSION.zip" . -x '*.DS_Store') && \
 	echo "Created imtw-v$$VERSION.zip"
+
+package-firefox: check build-firefox
+	@VERSION=$$(node -p "require('./package.json').version") && \
+	rm -f "imtw-firefox-v$$VERSION.zip" && \
+	(cd dist-firefox && zip -r -X "../imtw-firefox-v$$VERSION.zip" . -x '*.DS_Store') && \
+	echo "Created imtw-firefox-v$$VERSION.zip"
 
 crx: check
 	@VERSION=$$(node -p "require('./package.json').version") && \

@@ -21,8 +21,8 @@
 
 ### Summary (up to 132 characters)
 
-- **EN (114 chars):** `Renders safe inline image & MP4 previews in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats.`
-- **RU (119 chars):** `Безопасные превью картинок и MP4 по прямым ссылкам в чатах Twitch, Kick, YouTube Live, VK Видео, VK Видео Live и w.tv.`
+- **EN (115 chars):** `Renders safe inline image and MP4 previews for direct links in live stream chats, fitted cleanly to the chat column.`
+- **RU (120 chars):** `Показывает безопасные превью картинок и MP4 по прямым ссылкам прямо в чате трансляций с выравниванием по ширине чата.`
 
 ### Detailed Description (EN)
 
@@ -71,16 +71,16 @@ imtw автоматически отображает аккуратные пре
 - **EN:**
 ```text
 What's new in v0.3.0:
-• Added multi-platform support: Kick (Live, popout, VOD), YouTube Live & Replay chat (with youtube.com/redirect unwrapping), VK Video, VK Video Live, and w.tv — alongside Twitch Live & VOD.
-• Updated extension name and listing to reflect multi-platform stream chat support.
+• Added support for additional live stream and VOD chat platforms alongside Twitch, including embedded chat iframes and redirect link unwrapping.
+• Updated extension name and listing for multi-platform stream chat support.
 • Improved chat container re-attachment when platform layouts toggle or re-mount chat wrappers.
 ```
 
 - **RU:**
 ```text
 Что нового в v0.3.0:
-• Добавлена поддержка новых платформ: Kick (live, popout и VOD), YouTube Live и повторы чата (включая разворачивание ссылок youtube.com/redirect), VK Видео, VK Видео Live и w.tv — в дополнение к Twitch (Live и VOD).
-• Обновлено название и описание расширения с учётом поддержки нескольких стриминговых платформ.
+• Добавлена поддержка новых стриминговых платформ (в дополнение к Twitch Live и VOD), включая встроенные iframe-чаты и разворачивание редирект-ссылок.
+• Обновлено название и описание расширения с учётом поддержки нескольких платформ.
 • Улучшено переподключение наблюдателя при переключении режимов чата и перемонтировании контейнеров.
 ```
 
@@ -104,3 +104,12 @@ What's new in v0.3.0:
 - **Data usage certification:**
   - Does **not** collect or transmit any user data.
   - **Privacy Policy URL:** `https://github.com/x429d/imwt/blob/main/docs/PRIVACY.md`
+
+---
+
+## 4. Firefox Add-ons (AMO) Submission
+
+- **Extension package (`.zip`):** run `make package-firefox` → `imtw-firefox-v0.3.0.zip` (built in `dist-firefox/` with `browser_specific_settings.gecko` id `imtw@x429d.github.io`, `strict_min_version: 142.0`, and `data_collection_permissions.required: ["none"]`).
+- **Validation:** `pnpm dlx web-ext lint --source-dir dist-firefox` (0 errors, 0 warnings).
+- **Source code archive:** because `dist-firefox/` is bundled with Vite, AMO reviewers may request the repository source archive and build instructions (`pnpm install && make build-firefox` on Node 26 / pnpm 12).
+- **Screenshots & copy:** reuse `docs/store/screenshot-*.jpg` and the EN/RU descriptions above.

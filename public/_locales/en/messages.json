@@ -3,7 +3,7 @@
     "message": "imtw — Stream Chat Image Preview"
   },
   "extDescription": {
-    "message": "Renders safe inline image & MP4 previews in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats."
+    "message": "Renders safe inline image and MP4 previews for direct links in live stream chats, fitted cleanly to the chat column."
   },
   "popupTitle": {
     "message": "imtw — Settings"
