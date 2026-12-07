@@ -16,10 +16,11 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build && vite build --config vite.content.config.ts",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.e2e.config.ts --noEmit",
     "lint": "biome lint .",
     "fmt": "biome format --write .",
     "test": "vitest run",
+    "e2e": "vitest run --config vitest.e2e.config.ts",
     "check": "biome ci . && pnpm run typecheck && vitest run && pnpm run build"
   },
   "devDependencies": {
@@ -27,6 +28,7 @@
     "@types/chrome": "0.3.10",
     "@types/node": "26.6.11",
     "jsdom": "31.0.1",
+    "playwright-core": "1.65.2",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"

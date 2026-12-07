@@ -1,4 +1,4 @@
-.PHONY: fmt lint typecheck test build package crx check
+.PHONY: fmt lint typecheck test e2e build package crx check
 
 fmt:
 	pnpm exec biome format --write .
@@ -7,10 +7,13 @@ lint:
 	pnpm exec biome lint .
 
 typecheck:
-	pnpm exec tsc --noEmit && pnpm exec tsc -p tsconfig.node.json --noEmit
+	pnpm exec tsc --noEmit && pnpm exec tsc -p tsconfig.node.json --noEmit && pnpm exec tsc -p tsconfig.e2e.json --noEmit
 
 test:
 	pnpm exec vitest run
+
+e2e: build
+	pnpm exec vitest run --config vitest.e2e.config.ts
 
 build:
 	pnpm run build
