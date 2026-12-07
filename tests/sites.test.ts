@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findChatContainer, getSiteChatConfig } from "../src/content/sites";
 
 describe("site chat configs", () => {
-  it("resolves Twitch, Kick, w.tv, and vkvideo.ru configs by hostname", () => {
+  it("resolves Twitch, Kick, w.tv, vkvideo.ru, and live.vkvideo.ru configs by hostname", () => {
     expect(getSiteChatConfig("www.twitch.tv")?.id).toBe("twitch");
     expect(getSiteChatConfig("kick.com")?.id).toBe("kick");
     expect(getSiteChatConfig("www.kick.com")?.id).toBe("kick");
@@ -10,8 +10,35 @@ describe("site chat configs", () => {
     expect(getSiteChatConfig("www.w.tv")?.id).toBe("wtv");
     expect(getSiteChatConfig("vkvideo.ru")?.id).toBe("vkvideo");
     expect(getSiteChatConfig("www.vkvideo.ru")?.id).toBe("vkvideo");
-    expect(getSiteChatConfig("live.vkvideo.ru")).toBeNull();
+    expect(getSiteChatConfig("live.vkvideo.ru")?.id).toBe("live-vkvideo");
     expect(getSiteChatConfig("example.com")).toBeNull();
+  });
+
+  it("finds live.vkvideo.ru chat container and ignores pinned non-message links", () => {
+    document.body.innerHTML = `
+      <div data-test-id="chatContainer">
+        <div id="chatPinned">
+          <a href="https://cdn.example.com/pinned.png">pinned</a>
+        </div>
+        <div class="ChatBoxBase_root_k1P9S">
+          <div data-test-id="ChatMessage:root" data-role="messageContainer">
+            <span data-role="markup">
+              <a href="https://cdn.example.com/chat.png">https://cdn.example.com/chat.png</a>
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const config = getSiteChatConfig("live.vkvideo.ru");
+    expect(config).not.toBeNull();
+    if (!config) return;
+
+    const container = findChatContainer(config);
+    expect(container?.getAttribute("data-test-id")).toBe("chatContainer");
+    const messages = container?.querySelectorAll(config.messageSelector);
+    expect(messages).toHaveLength(1);
+    expect(messages?.[0]?.textContent).toContain("chat.png");
   });
 
   it("finds vkvideo.ru chat container and matches ChatMessage:root rows", () => {

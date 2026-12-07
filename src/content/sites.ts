@@ -55,11 +55,20 @@ const VK_VIDEO_CONFIG: SiteChatConfig = {
     '[data-test-id="ChatMessage:root"], [data-role="messageContainer"]',
 };
 
+const LIVE_VK_VIDEO_CONFIG: SiteChatConfig = {
+  id: "live-vkvideo",
+  hostMatches: (hostname) => hostname === "live.vkvideo.ru",
+  chatContainerSelectors: ['[data-test-id="chatContainer"]'],
+  messageSelector:
+    '[data-test-id="ChatMessage:root"], [data-role="messageContainer"]',
+};
+
 const SITE_CONFIGS: readonly SiteChatConfig[] = [
   TWITCH_CONFIG,
   KICK_CONFIG,
   WTV_CONFIG,
   VK_VIDEO_CONFIG,
+  LIVE_VK_VIDEO_CONFIG,
 ];
 
 export function getSiteChatConfig(hostname: string): SiteChatConfig | null {

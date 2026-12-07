@@ -9,6 +9,7 @@
 
 ### Added
 
+- Поддержка чата на `live.vkvideo.ru` (стримы и записи) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата трансляций на `vkvideo.ru` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата на `w.tv` в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.
 - Поддержка чата на `kick.com` (живые трансляции, popout-чат и VOD) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.

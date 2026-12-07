@@ -11,3 +11,11 @@
 - Сообщения VOD часто гидратируются в два прохода (сначала строка/автор, затем текст), поэтому `data-imtw-processed="1"` ставится только при наличии найденных картинок, а мутации дочерних узлов проверяют `el.closest(MESSAGE_SELECTOR)`.
 - При SPA-переходах (`history.pushState` между стримом и VOD) `popstate` не срабатывает, а родитель чата может отмонтироваться целиком — нужно слушать `window.navigation` (`currententrychange`).
 - Кнопка-превью сбрасывает стили через `all: unset`, так как глобальные стили Twitch и 7TV агрессивно стилизуют `<button>`.
+- **`run_at: "document_start"` + `whenBodyReady`:** На стриминг-страницах (`live.vkvideo.ru`, `vkvideo.ru`) чат рендерится ещё при `document.readyState === "loading"` / `"interactive"` задолго до `document_idle`; инъекция на `document_start` с ожиданием `document.body` позволяет подключаться сразу.
+
+## Платформы Kick, w.tv и VK Video
+
+- **Kick (`kick.com`):** Виртуализатор `#chatroom-messages` отслеживает высоту `[data-index] > div` через `ResizeObserver` и сам пересчитывает `translateY`; встраивайте превью внутрь `[data-index] > div`.
+- **w.tv (`w.tv`):** При пустом чате рендерится `chat-empty-state`, а `[data-chat-scroll-container]` монтируется только с первым сообщением; сообщения используют горизонтальный flex-ряд (`chat-message-container`), поэтому превью добавляется внутрь `[data-testid^="message-"]`.
+- **VK Видео (`vkvideo.ru` / `live.vkvideo.ru`):** Закреплённые сообщения (`#chatPinned`) лежат внутри `[data-test-id="chatContainer"]`, но не имеют `[data-test-id="ChatMessage:root"]`; выбирайте только `[data-test-id="ChatMessage:root"]` / `[data-role="messageContainer"]`.
+- **Отслеживание отмонтирования:** `observeAncestorRemovals` вешает `childList: true, subtree: false` на цепочку предков до `document.body`, чтобы ловить скрытие/переключение чата (desktop/mobile на `w.tv`, `StreamChatToggler` на VK) без наблюдения за поддеревом `body`.

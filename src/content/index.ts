@@ -152,7 +152,7 @@ function attachToChatContainer(container: Element): void {
 let mountCheckScheduled = false;
 
 function ensureChatObserver(): void {
-  if (!activeSite) {
+  if (!activeSite || !document.body) {
     return;
   }
   const site = activeSite;
@@ -215,6 +215,23 @@ function handleRouteChange(): void {
   }, 250);
 }
 
+function whenBodyReady(callback: () => void): void {
+  if (document.body) {
+    callback();
+    return;
+  }
+  const bodyObserver = new MutationObserver(() => {
+    if (document.body) {
+      bodyObserver.disconnect();
+      callback();
+    }
+  });
+  bodyObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: false,
+  });
+}
+
 async function bootstrap(): Promise<void> {
   activeSite = getSiteChatConfig(window.location.hostname);
   if (!activeSite) {
@@ -222,7 +239,9 @@ async function bootstrap(): Promise<void> {
   }
 
   currentSettings = await loadSettings();
-  ensureChatObserver();
+  whenBodyReady(() => {
+    ensureChatObserver();
+  });
 
   window.addEventListener("popstate", handleRouteChange);
 

@@ -9,6 +9,7 @@
 [data-testid="chat-message-container"] .imtw-link-hidden,
 [data-test-id="chatContainer"] .imtw-link-hidden,
 [data-test-id="ChatMessage:root"] .imtw-link-hidden,
+[data-role="messageContainer"] .imtw-link-hidden,
 #chatroom-messages .imtw-link-hidden {
   display: none;
 }
