@@ -11,7 +11,7 @@
   "bugs": {
     "url": "https://github.com/x429d/imwt/issues"
   },
-  "description": "Chromium/Helium MV3 extension to render linked images and MP4 videos inline in Twitch, Kick, YouTube Live, VK Video, and w.tv chats",
+  "description": "Chrome and Firefox MV3 extension to render linked images and MP4 videos inline in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats",
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",

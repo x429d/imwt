@@ -5,15 +5,12 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 проект следует [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-08
 
 ### Added
 
-- Сборка и упаковка MV3-версии для Firefox (`scripts/build-firefox.ts`, `make build-firefox`, `make package-firefox` → `dist-firefox/` и `imtw-firefox-v0.3.0.zip`) с `browser_specific_settings.gecko` и юнит-тестами (`tests/node/firefox-manifest.test.ts`).
-
-## [0.3.0] - 2026-12-07
-
-### Added
+- Поддержка и сборка MV3-версии для Firefox (`scripts/build-firefox.ts`, `make build-firefox`, `make package-firefox` → `dist-firefox/` и `imtw-firefox-v0.3.0.zip`) с `browser_specific_settings.gecko`, юнит-тестами (`tests/node/firefox-manifest.test.ts`) и E2E-тестами в реальном Firefox (`make e2e-firefox`).
+- Публикация и сборка релизных архивов для обоих браузеров (Chrome и Firefox) в `.github/workflows/release.yml`, ссылки на Chrome Web Store и Firefox Add-ons в `README.md`.
 
 - Поддержка живого чата и повторов чата YouTube Live (`youtube.com/live_chat*` и `live_chat_replay*` в `#chatframe` и popout-окнах) с анвраппингом `youtube.com/redirect?...&q=...`, обновлениями `manifest.json` (`all_frames: true`), `src/content/sites.ts`, `content.css` и браузерным E2E-тестом в Helium.
 - Поддержка чата на `live.vkvideo.ru` (стримы и записи) в `manifest.json`, `src/content/sites.ts` и `content.css` с браузерным E2E-тестом в Helium.

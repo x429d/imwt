@@ -1,10 +1,11 @@
 <div align="center">
   <img src="public/icons/icon128.png" alt="imtw icon" width="88" height="88" />
   <h1>imtw — Stream Chat Image Preview</h1>
-  <p><strong>Manifest V3 browser extension for Chromium / Helium that renders safe inline image and MP4 previews for direct <code>https://</code> links in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats.</strong></p>
+  <p><strong>Manifest V3 browser extension for Chrome and Firefox that renders safe inline image and MP4 previews for direct <code>https://</code> links in Twitch, Kick, YouTube Live, VK Video, VK Video Live, and w.tv chats.</strong></p>
 
   <p>
     <a href="https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl"><img src="https://img.shields.io/chrome-web-store/v/nmejfefplifkogakkpbegecbgkhkfehl?label=Chrome%20Web%20Store&color=4285f4&style=flat-square" alt="Chrome Web Store" /></a>
+    <a href="https://addons.mozilla.org/firefox/addon/imtw-stream-chat-image-preview/"><img src="https://img.shields.io/amo/v/imtw-stream-chat-image-preview?label=Firefox%20Add-ons&color=ff7139&style=flat-square" alt="Firefox Add-ons" /></a>
     <a href="https://github.com/x429d/imwt/releases"><img src="https://img.shields.io/github/v/release/x429d/imwt?color=9146ff&style=flat-square" alt="Release" /></a>
     <a href="https://github.com/x429d/imwt/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/x429d/imwt/ci.yml?branch=main&style=flat-square" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/x429d/imwt?style=flat-square" alt="License: MIT" /></a>
@@ -38,37 +39,48 @@
 
 ## Installation
 
-### From Chrome Web Store (Recommended)
+### Chrome (Chrome Web Store — Recommended)
 
-Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl) in Chrome, Helium, or any Chromium-based browser.
+Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/nmejfefplifkogakkpbegecbgkhkfehl).
+
+### Firefox (Firefox Add-ons — Recommended)
+
+Install from [Firefox Add-ons (AMO)](https://addons.mozilla.org/firefox/addon/imtw-stream-chat-image-preview/) _(currently awaiting review)_.
 
 ### From GitHub Releases
 
-1. Download the latest `.crx` from [GitHub Releases](https://github.com/x429d/imwt/releases).
-2. Open `chrome://extensions` in Helium / Chromium, enable **Developer mode**, and install the extension.
+Download the latest release archive from [GitHub Releases](https://github.com/x429d/imwt/releases):
+
+- **Chrome:** download `imtw-v<version>.zip`, extract it, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.
+- **Firefox:** download `imtw-firefox-v<version>.zip`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select the `.zip` file.
 
 ### From Source
 
 ```bash
 pnpm install --frozen-lockfile
-make build
+make build          # Chrome build -> dist/
+make build-firefox  # Firefox build -> dist-firefox/
 ```
-Then open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the generated `dist/` folder.
+
+- **Chrome:** open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `dist/`.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `dist-firefox/manifest.json`.
 
 ## Development
 
 All quality gates run through `Makefile`:
 
 ```bash
-make fmt        # Format with Biome
-make lint       # Lint with Biome
-make typecheck  # TypeScript check (app + node + e2e configs)
-make test       # Run Vitest + jsdom suite
-make e2e        # Build dist/ and run Helium browser E2E suite
-make build      # Two-pass Vite build (popup + IIFE content script)
-make check      # Full CI gate (biome ci + typecheck + test + build)
-make package    # Build dist/ and create imtw-v<version>.zip (for Chrome Web Store)
-make crx        # Build dist/ and create imtw-v<version>.crx (for direct install)
+make fmt              # Format with Biome
+make lint             # Lint with Biome
+make typecheck        # TypeScript check (app + node + e2e configs)
+make test             # Run Vitest + jsdom suite
+make e2e              # Build dist/ and run Chrome/Chromium E2E suite
+make e2e-firefox      # Build dist-firefox/ and run Firefox E2E suite
+make build            # Two-pass Vite build (popup + IIFE content script)
+make build-firefox    # Build Firefox MV3 bundle in dist-firefox/
+make check            # Full CI gate (biome ci + typecheck + test + build)
+make package          # Build dist/ and create imtw-v<version>.zip (Chrome)
+make package-firefox  # Build dist-firefox/ and create imtw-firefox-v<version>.zip (Firefox)
 ```
 
 ## Architecture

@@ -1,19 +1,21 @@
 # imtw — Состояние сессии
 
-- **Текущая веха:** Подготовка релиза `v0.3.0` для Chrome Web Store и Firefox Add-ons (AMO)
-- **Последний проверенный коммит:** `2e3086c`
+- **Текущая веха:** Релиз `v0.3.0` (Chrome Web Store опубликован, Firefox Add-ons на проверке)
+- **Последний проверенный коммит:** `cb016ec`
 - **Базовая проверка (`make check` + `make e2e`):** green
 
 ## Активные задачи
 
-- [x] Добавить поддержку `kick.com`, `w.tv`, `vkvideo.ru`, `live.vkvideo.ru`, `youtube.com` live chat с unit- и E2E-тестами в Helium
+- [x] Добавить поддержку `kick.com`, `w.tv`, `vkvideo.ru`, `live.vkvideo.ru`, `youtube.com` live chat с unit- и E2E-тестами
 - [x] Обновить название и описание расширения (мультиплатформенность, обновлённый брендинг) и версию `0.3.0`
 - [x] Перерисовать скриншоты и промо-плитку в `docs/store/` и собрать `imtw-v0.3.0.zip`
 - [x] Добавить сборку и валидацию MV3-пакета для Firefox (`make package-firefox` → `imtw-firefox-v0.3.0.zip`)
+- [x] Опубликовать `v0.3.0` в Chrome Web Store и отправить в Firefox Add-ons (AMO)
+- [x] Обновить `README.md`, `release.yml`, GitHub-теги и выпустить релиз `v0.3.0` для Chrome и Firefox
 
 ## Следующий шаг
 
-Загрузить `imtw-v0.3.0.zip` в Chrome Web Store Developer Dashboard и `imtw-firefox-v0.3.0.zip` в Firefox Add-ons (AMO) Developer Hub.
+Дождаться одобрения `v0.3.0` в Firefox Add-ons (AMO).
 
 ## Известные ограничения / Открытые вопросы
 

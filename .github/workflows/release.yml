@@ -29,22 +29,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build and package extension
-        run: make package
+      - name: Build and package extensions (Chrome + Firefox)
+        run: make package package-firefox
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          ZIP_FILE="imtw-${TAG}.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            ZIP_FILE=$(ls imtw-v*.zip | head -n 1)
+          CHROME_ZIP="imtw-${TAG}.zip"
+          if [ ! -f "$CHROME_ZIP" ]; then
+            CHROME_ZIP=$(ls imtw-v*.zip | head -n 1)
+          fi
+          FIREFOX_ZIP="imtw-firefox-${TAG}.zip"
+          if [ ! -f "$FIREFOX_ZIP" ]; then
+            FIREFOX_ZIP=$(ls imtw-firefox-v*.zip | head -n 1)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP_FILE" --clobber
+            gh release upload "$TAG" "$CHROME_ZIP" "$FIREFOX_ZIP" --clobber
           else
-            gh release create "$TAG" "$ZIP_FILE" \
+            gh release create "$TAG" "$CHROME_ZIP" "$FIREFOX_ZIP" \
               --title "imtw ${TAG}" \
               --generate-notes
           fi
